@@ -5,6 +5,90 @@ style: `.github/scripts/version_guard.py` refuses to tag a version whose section
 and `release.yml` extracts the section verbatim as the GitHub Release body. A heading that
 carries anything else, a date included, matches neither and fails the release.
 
+## 0.7.2
+
+### Fixed
+
+- **Normalizing a delimited file holds one record, not a chunk of them.** The reader read the
+  file through `pandas.read_csv` in chunks of `chunk_rows` rows, and each chunk held a Python
+  string per cell: up to 13 times the chunk's serialized size, which preflight charges at 6,
+  so a run admitted under `max_working_memory_bytes` could pass it while normalizing. Records
+  now stream one at a time through Python's `csv` reader. On 125,000 rows of 80 cells of
+  eight characters the pandas reader grew peak memory by 595 MB and the new one by nothing
+  measurable. The cells read are the ones 0.7.1 read, held to that reader by a property test
+  over generated files, so object bytes and digests are unchanged. The partition reads
+  through the same reader. `partition_dataset` still validates `chunk_rows` but no longer
+  reads in chunks ([#136](https://github.com/delbem-research/damicore/issues/136)).
+- **A quote never closed is refused when the records are checked.** It runs to the end of
+  the file. 0.7.1 refused it when pandas met it; the record-width pass now refuses it with
+  `dataset_format_error` before any object is written.
+- **A run of blank lines ended by a bare CR reads as empty rows at every `chunk_rows`.** With
+  `chunk_rows` of 1 or 2, pandas' tokenizer refused some of these files with a buffer
+  overrun; at the default it read them. Each blank line is now a full-width row of empty
+  cells, as the input contract defines it, whatever the chunk size.
+
+## 0.7.1
+
+### Fixed
+
+- **A slow shard no longer leaves the other workers idle.** The distance stage bounded the
+  pair shards in flight by counting results not yet read, and read only the oldest, so a slow
+  shard at the head kept the window full of finished shards waiting behind it and no worker
+  was handed anything new. Shards cost as much as their objects are large, so a columns split
+  can meet this whenever its shards differ widely in cost; on a 76-column, 12.6 GB table a
+  worker sat idle for over an hour at a time. Shards are now taken as they finish, under the
+  same bound. Values, checkpoints and the pair a PPMd refusal names are unchanged; the shard
+  completion log and the progress bar no longer follow shard order
+  ([#141](https://github.com/delbem-research/damicore/issues/141)).
+
+## 0.7.0
+
+### Breaking
+
+- **A branch of length zero is one point, not a refused weight.** Objects that no distance
+  separates now share a cluster, where the run used to stop at the cluster stage with
+  `tree_format_error: Branch length is zero and has no reciprocal weight` after computing
+  every distance. The typical case is identical columns, such as a marker absent from a
+  month, which measure exactly zero apart under PPMd. The cluster stage joins the two nodes
+  of every zero branch into one vertex before weighting the rest as before. A tree that is a
+  single point is one cluster with modularity 0. `num_clusters` above the number of distinct
+  points is a `configuration_error` that names that number. The manifest records
+  `fastgreedy-modularity/v2`. ADR 0028.
+- **Neighbor Joining writes rounding residue around zero as exactly zero.** Three or more
+  objects with one distance profile form a star. Neighbor Joining draws it with a branch that
+  is zero in exact arithmetic, and float64 left that branch as a residue of either sign:
+  `0.0` stopped the run, a negative residue made the branch the weakest edge, and a positive
+  one flattened every other weight toward one. That residue is now written as `0.0`
+  (ADR 0028). The manifest records `neighbor-joining-q/v2`. Measured on 75 texts in five
+  languages with three duplicated, the adjusted Rand index against the languages rises from
+  0.504 to 0.533.
+
+### Upgrading
+
+A run directory written by 0.6.x is not resumed by 0.7.0, because the release is part of its
+runtime identity. A run stopped by the zero-branch error still holds its finished
+`distance.npy` and `labels.json`. `damicore_tree_builder.build_tree` and
+`damicore_clusterizer.cluster_tree`, called on those files in a new directory, finish it
+without computing the distances again.
+
+## 0.6.2
+
+The first release since 0.5.0 to reach PyPI and GitHub Releases. Neither 0.6.0 nor 0.6.1 was
+published: both reached TestPyPI, and the release's checks of that publication stopped them
+before PyPI. The code is 0.6.1's, so upgrading from 0.5.0 brings every change listed under
+[0.6.0](https://github.com/delbem-research/damicore/blob/v0.6.2/CHANGELOG.md#060) and
+[0.6.1](https://github.com/delbem-research/damicore/blob/v0.6.2/CHANGELOG.md#061), including
+0.6.0's breaking changes.
+
+### Fixed
+
+- **The release check now installs what the self-analysis notebook needs.** The release ran
+  the notebooks against the TestPyPI publication without `matplotlib`, which
+  `damicore_self_analysis.ipynb` imports, so 0.6.0's check failed. 0.6.1 stopped one step
+  earlier, when TestPyPI did not yet serve the files uploaded seconds before, which the
+  release now waits out; its notebook check would have failed the same way. No package code
+  changed.
+
 ## 0.6.1
 
 ### Fixed
