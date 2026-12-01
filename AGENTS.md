@@ -63,6 +63,34 @@ replace the cases with the axis. Collapse unused abstractions back to direct cod
 
 ## Product and package boundaries
 
+DAMICORE's scientific purpose is to infer candidate groups of objects from regularities
+the selected compressor can exploit in their encoded bytes. The manifest identifies the
+inputs, method rules, configuration and runtime so a reader can trace how the partition
+was produced. Replaying it also requires access to the input bytes. Interpreting a
+group as a real domain class requires independent evidence. See [the method](docs/method/index.md).
+
+When an issue proposes new behavior, decide where it belongs before choosing a package:
+
+1. Describe each independently useful output in terms of its inputs and the guarantee its
+   caller needs. Split the design wherever those guarantees have different owners.
+2. For a core change, identify the existing stage transformation or run guarantee it
+   changes in the map below. For semantic changes, name the method rule and a test that
+   could falsify its claim, using an independently known answer when available.
+   For operational changes, measure the failure or cost and compare scientific outputs
+   under the same inputs and method. Allow timings and progress order to vary.
+3. Ask which promise to the caller would break if the feature lived outside the core.
+   Verification and loading of a completed run belong to its existing artifact contract.
+   A new analysis that can use those same artifacts belongs by default downstream.
+   Domain-specific preparation, interpretation and
+   actions belong in an adapter or application. Fixtures, ablations and performance
+   measurements used to judge the implementation belong in development infrastructure.
+   Apply the scope and ADR rules above before expanding the package map.
+
+For example, scoring a saved partition against reference labels is downstream validation.
+An experiment may also compare cuts downstream. If the pipeline adopts a score to choose
+its reported partition, the selection rule needs an owner, provenance and a test that
+distinguishes the chosen cut from a plausible alternative.
+
 - The required pipeline is object materialization -> exact NCD matrix -> deterministic
   Neighbor Joining tree -> FastGreedy clustering -> verified Python result and artifacts.
 - Objects reach the matrix by one of two sources, and the source is an axis rather than a
