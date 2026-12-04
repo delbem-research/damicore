@@ -15,8 +15,15 @@ value: a partition with no meaning attached and no measure of how stable it is.
 with more than one compressor, each exposing the settings that change what it can see across
 a pair -- which is two of G1's seven items, #60 and #61, and the compressors themselves are
 named by ADRs 0020 and 0021 rather than restated here; and `docs/` carries the method, the
-references and the provenance, which is G7, closed. The rest of G1 and every other group
-below is still ahead.
+references and the provenance, which is G7, closed. Releases 0.5 to 0.7 closed two more G1
+items, the window gate (#59) and interleaved pairing (#62), and otherwise corrected the
+measurement itself (ADRs 0024 to 0028). The rest of G1 and every other group below is still
+ahead.
+
+This tree was written before `AGENTS.md` closed the package map. ADR 0029, while it is
+proposed, places each item: in a stage, downstream of a completed run, or in development
+infrastructure. An item it places downstream stays listed here until that record is merged
+and the milestones are re-planned.
 
 This page is the plan for closing that gap. The evidence it rests on -- which capability is
 attested by how many published works, and the data behind each count -- is
