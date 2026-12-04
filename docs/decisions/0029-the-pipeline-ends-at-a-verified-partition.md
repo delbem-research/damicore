@@ -1,8 +1,5 @@
 # ADR 0029: The pipeline ends at a verified partition, and an analysis of a run is downstream
 
-Status: proposed. It takes effect when the maintainer merges it; until then the items below
-keep the `scope-review` label.
-
 The roadmap in [#47](https://github.com/delbem-research/damicore/issues/47) was written
 against 0.3, before `AGENTS.md` closed the package map and said where a new analysis goes. It
 proposes three new distributions -- `damicore_validation` (#74), `damicore_labeler` (#71) and
@@ -80,7 +77,8 @@ a milestone of this repository's releases.
 
 - The core's obligation to downstream work is the artifact contract that `load_result`
   verifies and the public stage functions. Neither changes here.
-- Once this record is merged, the milestones are re-planned. Items placed downstream leave
-  the release milestones, and `scope-review` is removed from the items this table settles.
+- Items placed downstream leave the release milestones. The core items are sequenced by phase
+  milestones rather than version numbers, and `scope-review` is removed from every item this
+  table settles.
 - Creating a sixth distribution in this repository for downstream work would amend the
   package map, and needs its own record.
