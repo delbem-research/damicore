@@ -340,7 +340,7 @@ jobs:
         with:
           name: release-metadata
 
-      - uses: softprops/action-gh-release@v3.0.4
+      - uses: softprops/action-gh-release@v3.0.5
         with:
           body_path: RELEASE_NOTES.md
           files: |
