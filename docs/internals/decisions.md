@@ -23,6 +23,16 @@ one line per record, saying what it settles rather than what it is about.
 | [0017](../decisions/0017-the-neighbor-joining-tie-rule.md) | Q scores within a relative band are one tie, broken in lexicographic label order; neither published source states a tie rule |
 | [0018](../decisions/0018-method-provenance-in-the-manifest.md) | The manifest records which named rule was in force at each stage, separately from the parameters `config_hash` already covers |
 | [0019](../decisions/0019-an-attribution-declares-whether-it-was-read.md) | Every attribution to a published work declares whether anybody read it against this code, and the gate checks shape, never truth |
+| [0020](../decisions/0020-ppmd-is-the-default-compressor.md) | PPMd variant I with restart is the default compressor, its order and memory are configuration, and `pyppmd` is a required dependency |
+| [0021](../decisions/0021-bzip2-and-lzma-join-the-compressors.md) | bzip2 and raw LZMA2 join the compressors; each exposes only the settings that change its window, its stream memory is charged per worker, and its codec is named by a probe |
+| [0022](../decisions/0022-execution-settings-are-not-run-identity.md) | `config_hash` leaves out the execution settings, which `config` still records, so a run resumes and is reused on any machine and under any worker count |
+| [0023](../decisions/0023-the-compressor-window-is-a-correctness-gate.md) | A pair longer than the window its compressor declares is refused by preflight, under a factor that lifts it; PPMd declares none, and ADR 0025 revises why |
+| [0024](../decisions/0024-a-pair-is-compressed-in-digest-order.md) | Each pair is compressed with the object whose SHA-256 is lower first, so the matrix is a function of the objects and not of their order in the input |
+| [0025](../decisions/0025-ppmd-measurements-are-checked-against-half-the-model.md) | Under PPMd every object and every pair is compressed again under half the model, and a run in which a size differs is refused; `allow_model_restart` lifts it |
+| [0026](../decisions/0026-pairing-is-part-of-the-object-encoding.md) | How a pair becomes one stream is a named rule: concatenation, or the original implementation's interleaving, whose window gate reads one block of each object |
+| [0027](../decisions/0027-the-ppmd-stream-residue-is-charged-and-contained.md) | pyppmd leaves each PPMd encoder's codec state resident; preflight charges it per stream and the stage replaces workers before it outgrows the memory limit |
+| [0028](../decisions/0028-a-zero-branch-is-one-point.md) | A zero branch joins its two nodes into one point instead of being refused, and Neighbor Joining writes rounding residue of a zero as exactly zero |
+| [0029](../decisions/0029-the-pipeline-ends-at-a-verified-partition.md) | An item that changes how the partition is produced belongs to its stage; one that reads a completed run is downstream; one that judges the implementation is development infrastructure |
 
 ```{toctree}
 :maxdepth: 1
@@ -43,4 +53,14 @@ one line per record, saying what it settles rather than what it is about.
 /decisions/0017-the-neighbor-joining-tie-rule
 /decisions/0018-method-provenance-in-the-manifest
 /decisions/0019-an-attribution-declares-whether-it-was-read
+/decisions/0020-ppmd-is-the-default-compressor
+/decisions/0021-bzip2-and-lzma-join-the-compressors
+/decisions/0022-execution-settings-are-not-run-identity
+/decisions/0023-the-compressor-window-is-a-correctness-gate
+/decisions/0024-a-pair-is-compressed-in-digest-order
+/decisions/0025-ppmd-measurements-are-checked-against-half-the-model
+/decisions/0026-pairing-is-part-of-the-object-encoding
+/decisions/0027-the-ppmd-stream-residue-is-charged-and-contained
+/decisions/0028-a-zero-branch-is-one-point
+/decisions/0029-the-pipeline-ends-at-a-verified-partition
 ```

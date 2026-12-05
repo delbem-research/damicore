@@ -15,6 +15,18 @@
     "source": "crossref",
     "fetched": "2026-11-01"
   },
+  "cesar2016": {
+    "doi": "10.11606/d.55.2016.tde-16112016-170837",
+    "title": "Estudo e extensão da metodologia DAMICORE para tarefas de classificação",
+    "authors": [
+      "Cesar, B. K. M."
+    ],
+    "year": 2016,
+    "venue": "Digital Library of Theses and Dissertations  (Universidade de São Paulo)",
+    "type": "phdthesis",
+    "source": "crossref",
+    "fetched": "2026-11-25"
+  },
   "cilibrasi2005": {
     "doi": "10.1109/TIT.2005.844059",
     "title": "Clustering by Compression",
@@ -148,6 +160,18 @@
     "type": "inproceedings",
     "source": "crossref",
     "fetched": "2026-11-01"
+  },
+  "shkarin2003": {
+    "doi": "10.1109/DCC.2002.999958",
+    "title": "PPM: one step to practicality",
+    "authors": [
+      "Shkarin, D."
+    ],
+    "year": 2003,
+    "venue": "Proceedings DCC 2002. Data Compression Conference",
+    "type": "inproceedings",
+    "source": "crossref",
+    "fetched": "2026-11-12"
   },
   "song2020": {
     "doi": "10.1093/bioinformatics/btaa613",

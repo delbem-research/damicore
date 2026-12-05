@@ -21,8 +21,11 @@ versioned name and the citation keys that are its basis, resolvable in `docs/ref
 
 ```json
 "method": {
-  "distance": {"name": "ncd-max/v1", "refs": ["cilibrasi2005"]},
-  "tree": {"name": "neighbor-joining-q/v1", "refs": ["saitou1987", "studier1988", "adr-0017"]}
+  "distance": {"name": "ncd-max/v2", "refs": ["cilibrasi2005", "adr-0024"]},
+  "tree": {
+    "name": "neighbor-joining-q/v2",
+    "refs": ["saitou1987", "studier1988", "adr-0017", "adr-0028"]
+  }
 }
 ```
 
@@ -36,6 +39,21 @@ produced it, rather than guessing. See
 Only `completed` is a successful terminal state. `failed` and `interrupted`
 reports remain diagnostic and may be resumed when their input, configuration,
 schema, runtime fingerprint, receipts, and checkpoints remain compatible.
+`config_hash` covers every `config` field except the execution settings --
+`workers`, `csv_chunk_rows`, `compression_chunk_bytes`, `pairs_per_shard`,
+`pandas_materialization_limit_bytes` and `limits` -- which `config` still
+records as the invocation that created the directory resolved them. See
+[ADR 0022](decisions/0022-execution-settings-are-not-run-identity.md).
+
+`report.json` carries `compressor_window_bytes` and `pairs_over_window` beside the NCD
+range: what the compressor declared it can match across, and how many of this run's pairs
+were longer than that. Both are `None` and zero for a compressor that declares no window,
+which is `ppmd` and is a measured fact rather than an omission; the factor the run was
+admitted under is `config.limits.max_pair_window_factor`, `None` on a run written before
+the gate existed. `pairs_over_window` is itself `None` when a resumed run reuses a distancing
+receipt written before the count existed: the stage is not recomputed, so the run does not
+know, and it says so rather than reporting a zero. See
+[ADR 0023](decisions/0023-the-compressor-window-is-a-correctness-gate.md).
 
 `partition.json`, written by `damicore_normalizer.partition_dataset` beside the
 subset files it describes, is a user-facing artifact rather than an

@@ -35,8 +35,9 @@ METHOD = ROOT / "docs" / "method"
 # field to a second page is what produced a duplicate definition of `split` here once: the
 # contract was already stated on the input page, and satisfying the map wrote it again.
 CHOICE_PAGES = {
-    "DistanceConfig.compressor": "docs/method/ncd.md",
+    "DeflateCompressor.name": "docs/method/ncd.md",
     "RunConfig.compressor": "docs/method/ncd.md",
+    "RunConfig.pairing": "docs/method/ncd.md",
     "DelimitedDatasetInput.split": "docs/input-contract.md",
     "DelimitedSource.split": "docs/input-contract.md",
     "ResourceEstimate.split": "docs/input-contract.md",
@@ -116,8 +117,9 @@ UNDECLARED: frozenset[str] = frozenset()
 
 
 # The modules that are not scientific code: orchestration, configuration, error types, I/O
-# and artifact plumbing, and the private test generator. They decide no result, so they owe
-# no basis and are held to the ordinary coverage floor rather than the critical one.
+# and artifact plumbing, and the private test generator and its canonical cases. They decide
+# no result, so they owe no basis and are held to the ordinary coverage floor rather than the
+# critical one.
 #
 # This list may grow, and that is the difference between it and `UNDECLARED` above. Most
 # modules are not scientific; what matters is that the choice is made and written down, by
@@ -131,6 +133,7 @@ NOT_SCIENTIFIC: frozenset[str] = frozenset(
     {
         "api",
         "artifacts",
+        "cases",
         "cli",
         "config",
         "errors",
@@ -638,12 +641,16 @@ def test_every_rule_the_manifest_records_cites_a_basis_that_resolves() -> None:
     does not read it. A typo there would be provenance pointing nowhere, in an artifact
     whose whole purpose is to still answer a year from now.
     """
-    from damicore.manifest import RUN_METHOD
+    from damicore.manifest import DISTANCE_RULES, RUN_METHOD
 
     refs = _refs()
+    rules = [
+        *RUN_METHOD.model_dump().items(),
+        *(("distance", rule.model_dump()) for rule in DISTANCE_RULES.values()),
+    ]
     unresolved = [
         f"  {stage}: {rule['name']} cites [{key}]\n{_hint(key)}"
-        for stage, rule in RUN_METHOD.model_dump().items()
+        for stage, rule in rules
         for key in rule["refs"]
         if not _resolves(key, refs)
     ]

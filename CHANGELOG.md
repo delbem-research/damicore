@@ -5,10 +5,285 @@ style: `.github/scripts/version_guard.py` refuses to tag a version whose section
 and `release.yml` extracts the section verbatim as the GitHub Release body. A heading that
 carries anything else, a date included, matches neither and fails the release.
 
-## 0.4.0
+## 0.7.2
+
+### Fixed
+
+- **Normalizing a delimited file holds one record, not a chunk of them.** The reader read the
+  file through `pandas.read_csv` in chunks of `chunk_rows` rows, and each chunk held a Python
+  string per cell: up to 13 times the chunk's serialized size, which preflight charges at 6,
+  so a run admitted under `max_working_memory_bytes` could pass it while normalizing. Records
+  now stream one at a time through Python's `csv` reader. On 125,000 rows of 80 cells of
+  eight characters the pandas reader grew peak memory by 595 MB and the new one by nothing
+  measurable. The cells read are the ones 0.7.1 read, held to that reader by a property test
+  over generated files, so object bytes and digests are unchanged. The partition reads
+  through the same reader. `partition_dataset` still validates `chunk_rows` but no longer
+  reads in chunks ([#136](https://github.com/delbem-research/damicore/issues/136)).
+- **A quote never closed is refused when the records are checked.** It runs to the end of
+  the file. 0.7.1 refused it when pandas met it; the record-width pass now refuses it with
+  `dataset_format_error` before any object is written.
+- **A run of blank lines ended by a bare CR reads as empty rows at every `chunk_rows`.** With
+  `chunk_rows` of 1 or 2, pandas' tokenizer refused some of these files with a buffer
+  overrun; at the default it read them. Each blank line is now a full-width row of empty
+  cells, as the input contract defines it, whatever the chunk size.
+
+## 0.7.1
+
+### Fixed
+
+- **A slow shard no longer leaves the other workers idle.** The distance stage bounded the
+  pair shards in flight by counting results not yet read, and read only the oldest, so a slow
+  shard at the head kept the window full of finished shards waiting behind it and no worker
+  was handed anything new. Shards cost as much as their objects are large, so a columns split
+  can meet this whenever its shards differ widely in cost; on a 76-column, 12.6 GB table a
+  worker sat idle for over an hour at a time. Shards are now taken as they finish, under the
+  same bound. Values, checkpoints and the pair a PPMd refusal names are unchanged; the shard
+  completion log and the progress bar no longer follow shard order
+  ([#141](https://github.com/delbem-research/damicore/issues/141)).
+
+## 0.7.0
+
+### Breaking
+
+- **A branch of length zero is one point, not a refused weight.** Objects that no distance
+  separates now share a cluster, where the run used to stop at the cluster stage with
+  `tree_format_error: Branch length is zero and has no reciprocal weight` after computing
+  every distance. The typical case is identical columns, such as a marker absent from a
+  month, which measure exactly zero apart under PPMd. The cluster stage joins the two nodes
+  of every zero branch into one vertex before weighting the rest as before. A tree that is a
+  single point is one cluster with modularity 0. `num_clusters` above the number of distinct
+  points is a `configuration_error` that names that number. The manifest records
+  `fastgreedy-modularity/v2`. ADR 0028.
+- **Neighbor Joining writes rounding residue around zero as exactly zero.** Three or more
+  objects with one distance profile form a star. Neighbor Joining draws it with a branch that
+  is zero in exact arithmetic, and float64 left that branch as a residue of either sign:
+  `0.0` stopped the run, a negative residue made the branch the weakest edge, and a positive
+  one flattened every other weight toward one. That residue is now written as `0.0`
+  (ADR 0028). The manifest records `neighbor-joining-q/v2`. Measured on 75 texts in five
+  languages with three duplicated, the adjusted Rand index against the languages rises from
+  0.504 to 0.533.
+
+### Upgrading
+
+A run directory written by 0.6.x is not resumed by 0.7.0, because the release is part of its
+runtime identity. A run stopped by the zero-branch error still holds its finished
+`distance.npy` and `labels.json`. `damicore_tree_builder.build_tree` and
+`damicore_clusterizer.cluster_tree`, called on those files in a new directory, finish it
+without computing the distances again.
+
+## 0.6.2
+
+The first release since 0.5.0 to reach PyPI and GitHub Releases. Neither 0.6.0 nor 0.6.1 was
+published: both reached TestPyPI, and the release's checks of that publication stopped them
+before PyPI. The code is 0.6.1's, so upgrading from 0.5.0 brings every change listed under
+[0.6.0](https://github.com/delbem-research/damicore/blob/v0.6.2/CHANGELOG.md#060) and
+[0.6.1](https://github.com/delbem-research/damicore/blob/v0.6.2/CHANGELOG.md#061), including
+0.6.0's breaking changes.
+
+### Fixed
+
+- **The release check now installs what the self-analysis notebook needs.** The release ran
+  the notebooks against the TestPyPI publication without `matplotlib`, which
+  `damicore_self_analysis.ipynb` imports, so 0.6.0's check failed. 0.6.1 stopped one step
+  earlier, when TestPyPI did not yet serve the files uploaded seconds before, which the
+  release now waits out; its notebook check would have failed the same way. No package code
+  changed.
+
+## 0.6.1
+
+### Fixed
+
+- **A column split wider than `max_open_files` no longer opens a file for every cell.** The
+  normalizer wrote each cell straight to its column's object file through a pool of at most
+  `max_open_files` (default 64) open files, and a row visits the columns in a cycle, so a table
+  wider than the pool missed it on every write: a 12.6 GB, 76-column CSV opened and closed a
+  file about 735 million times and spent about three hours normalizing. The writer now holds at
+  most 8 MiB of column bytes and flushes them in order; a wide table keeps `max_open_files - 1`
+  files open and opens each of the others once per flush, so it never holds more than
+  `max_open_files` open. Each of those opens writes on average a column's share of the 8 MiB,
+  so opens grow with the bytes written rather than with the cells; only a single row larger
+  than 8 MiB still opens a file per cell, as before. A table no wider than the limit is written
+  as before, and every object's bytes, size and SHA-256 are unchanged. If reading or writing
+  fails partway -- a full disk included -- every object file is closed and the error that
+  stopped the split is the one raised, where a full disk used to be reported as a second error
+  from closing the files, with most of them left open (#134).
+
+## 0.6.0
+
+### Breaking
+
+- **Each pair is compressed in the order of its contents' digests, not of the input.** No
+  compressor here is symmetric, and until now the object that came first in the input came
+  first in `C(xy)`, so reordering the columns of a table or renaming files changed distances
+  -- and, measured on DAMICORE's own modules and on a 12-column table, the partition (#131).
+  The object whose SHA-256 is lower now goes first, so the matrix is a function of the
+  objects and a reordered input returns it reordered alike with every value unchanged; when
+  objects tie for the largest size, `ncd_self_largest` likewise takes the one with the higher
+  digest instead of the first in the input. Every
+  value whose pair was compressed in the other order changes. The distance rule in the
+  manifest's `method` block is `ncd-max/v2`, and a distance checkpoint written before this
+  release is refused on resume rather than mixed with new shards. ADR 0024.
+- **Under PPMd, a run in which an object or a pair restarts the model is refused.** PPMd restarts its model from nothing when the memory fills, so whatever a pair
+  codes after the restart is coded with the first object forgotten: on numeric columns with
+  six decimals the default 64 MiB model had lost most of the separation between distributions
+  at 32 MiB per column, and a pair of near-duplicates measured 0.198 where a model that does
+  not fill gives 0.006. ADR 0023 had exempted PPMd on data whose model barely fills (#132).
+  The distance stage now compresses every object, before any pair, and every pair, as it is
+  computed, again under half the model: a stream half the model codes into the same bytes has
+  the size any larger model gives. A stream half the model codes otherwise is compressed once
+  more under twice the model, as many at once as `max_working_memory_bytes` holds beside the
+  stream residue the workers keep and only once no pair is in flight, and the run is refused only if the model and twice it code it
+  differently, that is, if the model restarted. A run resumed with the check measures again
+  the shards measured without it, and a directory whose distance stage completed without it
+  is refused by a call that applies it. The pairs take about twice as long, and each object
+  and pair opens more PPMd streams, whose residue preflight charges (see Fixed). Where the budget holds no stream of twice the model,
+  a stream that needs between half and all of the model is refused, naming the limit, and a
+  larger limit or `ppmd_memory_bytes` admits it with the same values. The refusal is a
+  `ResourceLimitError` naming the object or the pair and asking for a larger
+  `ppmd_memory_bytes`; `ResourceLimits.allow_model_restart` (`--allow-model-restart`)
+  measures anyway, and the distance stage's receipt records `ppmd_model_checked`.
+  `ppmd_memory_bytes` now starts at 4096, twice the codec's minimum. ADR 0025.
 
 ### Added
 
+- **Interleaved pairing, the original implementation's, as a second named rule** (#62).
+  `pairing="interleave"` (`--pairing interleave`, `InterleavePairing`) cuts both objects of a
+  pair into blocks of `interleave_block_bytes` (default 1024) and takes them in turn, the
+  rest of the longer after the shorter ends -- `damicore-python`'s `interleave`, byte for byte,
+  streamed instead of written to a temporary file per pair. A block of one object lies one
+  block behind the same block of the other, so a compressor whose window holds a block pair
+  matches aligned content across objects of any size: two 100 KiB near-copies under `zlib`
+  measure 0.31 interleaved in 1 KiB blocks against 0.98 concatenated. `pairing="concat"`
+  stays the default and measures what it measured. Each pairing is a rule in the manifest's
+  `method` block, `ncd-max/v2` or `ncd-max-interleaved/v1`, and both settings enter the run
+  identity. Two departures from the original, each losing nothing: the pair is ordered by
+  digest rather than by file name (ADR 0024), and a block the compressor's window cannot hold
+  is refused by the window gate, which under interleaving reads one block of each object --
+  past the window the original reported a near-copy as unrelated (0.980 against 0.997);
+  `max_pair_window_factor` still measures it. A block is read a compression chunk at a time,
+  so an interleaving worker holds no block whole and is charged what a concatenating one is.
+  On columns of a table interleaving also
+  pairs values of the same rows wherever widths align them, so it measures some row-by-row
+  association with the distributions. ADR 0026.
+
+### Fixed
+
+- **PPMd sizes are the ones the decoder accepts, whatever the chunk size.** pyppmd 1.3.1 drops
+  a byte when a symbol's code crosses the end of the 32 KiB output block an `encode()` call
+  starts with, so a call coding more than that could yield a stream its own decoder rejects:
+  80,000 random bytes coded in one call, as 4 MiB chunks coded them, did in 4 of 40 seeds. A
+  PPMd size therefore depended on `compression_chunk_bytes`. The stage now hands pyppmd at most
+  `32,767 // (4 × (ppmd_order + 2))` bytes a call, 1,023 at order 6, whose code cannot fill the
+  block, and refuses a call that would. Values change only where a byte was dropped. ADR 0027.
+- **PPMd runs no longer outgrow the memory limit preflight admitted them under.** pyppmd 1.3.1
+  never releases what it is handed to `encode()` and never frees an encoder's 7,392-byte
+  codec state, so every PPMd stream left its whole input and about 7.4 KB resident in the
+  process that opened it -- a pair of 1 MiB objects, 2.1 MB. The stage now feeds every
+  compressor from one reused buffer per thread, so a stream leaves 7,704 bytes and not its
+  input. What remains is still 11.6 GB for a run of 1,000 objects under the model check,
+  against a 512 MiB limit, so preflight charges 8 KiB per stream, and the distance stage
+  replaces a worker before the residue it holds would pass what the limit leaves it. Workers
+  are single-process executors replaced by the stage rather than through
+  `max_tasks_per_child`, which hangs under Python 3.11 and 3.12. A single worker stays in the
+  calling process while the whole run's residue fits, and only past that gets a process of its
+  own. The automatic shard size is capped at 2,048 pairs, down from 10,000, so a worker can be
+  replaced between shards. A run that fitted its limit runs as before.
+  `DistanceConfig.worker_memory_bytes` and `DistanceConfig.stream_residue()` state what a worker
+  is charged and how its residue is contained, and preflight reads them.
+  `DistanceConfig.max_working_memory_bytes` sizes the stage's residue containment and second
+  look, by default to the 512 MiB `ResourceLimits` passes, so a direct caller gets both as
+  `run()` does; only `run()`'s preflight refuses workers whose streams outgrow it. A worker killed while
+  idle surfaces as `distance_computation_error`, rather than as a raw broken pool, when a later
+  task would have gone to it; when none would, nothing it held is lost and the run completes
+  with the same values. ADR 0027.
+
+## 0.5.0
+
+### Breaking
+
+- **A pair longer than the window its compressor declares is refused before the run starts.**
+  Past that window the compressor is given a pair it cannot match across, `C(xy)` approaches
+  `C(x) + C(y)`, and every distance moves toward 1 while still looking like a measurement.
+  Each compressor now declares `window_bytes`; preflight raises the `compressor_window`
+  violation when the two largest objects exceed it times
+  `ResourceLimits.max_pair_window_factor` (`--max-pair-window-factor`), default 1.0. Runs
+  under `zlib`, `gzip`, `bzip2` or `lzma` that passed in 0.4.0 are refused where their
+  largest pair is past the window; raising the factor runs them, and the factor is recorded
+  in `manifest.json`. `ppmd`, the default, declares no window and is never gated. The
+  measurement, and why PPMd declares none, are in ADR 0023.
+
+### Added
+
+- `report.json` carries `compressor_window_bytes` and `pairs_over_window` -- what the
+  compressor can match across, and how many of this run's pairs are longer than that, counted
+  from the object sizes so a resumed run reports what a fresh one would. `ResourceEstimate`
+  carries the window beside the `max_pair_bytes` it already reported.
+
+### Fixed
+
+- `[fisher1958]`'s `Not read:` reason owed its delta sentence to issue #112. That issue
+  closed when the two works it was waiting on were read, and this one was not among them:
+  the reason pointed a reader at a closed issue that never owned it. The obligation is
+  stated without naming an issue, which is what it was before a number was attached to it.
+- `docs/method/evidence.md` says what the `title` column of `evidence-corpus.csv` is: the
+  document's title cut to fifty characters, with a `(2)` suffix where two documents by the
+  same author and year cut to the same string. Two rows carry that suffix, and nothing said
+  it was a disambiguator rather than part of a title -- a short title read as a citation is
+  a wrong citation, and the column identifies documents rather than citing them.
+
+## 0.4.0
+
+### Breaking
+
+- `config_hash`, and so `run_id` and the default run directory, no longer covers the
+  execution settings: `workers`, `csv_chunk_rows`, `compression_chunk_bytes`,
+  `pairs_per_shard`, `pandas_materialization_limit_bytes` and `limits`. They change cost and
+  recovery, never an artifact, yet `workers="auto"` resolved from the CPU count made the same
+  call name another run on another machine, so an interrupted run could not be resumed there
+  and identical results carried two identities. `manifest.json` still records every setting,
+  as the invocation that created the directory resolved them. **Every existing run has a new
+  identity**: a completed earlier run is recomputed rather than reused, an interrupted one
+  cannot be resumed, and an explicit `output_dir` holding either raises
+  `OutputDirectoryConflictError`. Completed earlier runs still load with `load_result`; the
+  schema version did not change. The distance checkpoint follows the same rule and keeps
+  `pairs_per_shard`, the layout its shards are indexed by, so resuming an incomplete distance
+  stage with another shard size is refused as `checkpoint_mismatch_error`. See ADR 0022.
+
+### Added
+
+- `damicore-distance` measures with two more compressors, both from the standard library, so
+  no dependency is added. `LzmaCompressor` (`compressor="lzma"`) is raw LZMA2 at preset 6 with
+  `lzma_dictionary_bytes` (default 8 MiB), and it is the compressor here that keeps finding
+  shared content at any size its dictionary holds: a column against its 1 % mutated copy
+  separated by 0.884 to 0.907 at every size from 16 KiB to 4 MiB, where PPMd separated by
+  0.531 falling to 0.090. `Bzip2Compressor` (`compressor="bzip2"`) uses `bzip2_block_size_100k` (default 9) and
+  sees both a copy and a distribution, but only within its 900 kB block. PPMd stays the default. Each setting is refused outside its
+  codec's bounds or for another compressor, each stream's memory is charged per worker
+  (10 MiB for bzip2, 12 times the dictionary plus 4 MiB for LZMA), and `codec_fingerprint()`
+  names libbz2 and liblzma by the size each gives a fixed payload, since neither reports a
+  version; it joins the checkpoint identity. See ADR 0021.
+- `damicore.run`, `damicore.estimate` and both CLI commands take `compressor="bzip2"` and
+  `"lzma"`, with `bzip2_block_size_100k` and `lzma_dictionary_bytes` (`--bzip2-block-size-100k`,
+  `--lzma-dictionary-bytes`). The manifest records them only for the compressor that reads
+  them and `None` elsewhere; both fields are additive, so earlier manifests still load. The
+  runtime record and the resume fingerprint take `codec_fingerprint()` whole, so a completed
+  or incomplete run written under another libbz2 or liblzma is not reused or resumed.
+- `DistanceResult.ncd_self_largest` and `report.json`'s `ncd_self_largest` report NCD(x, x)
+  for the largest object, `(C(xx) - C(x)) / C(x)`: how much of an object the compressor
+  recognizes when it reads it again, the idempotency [cilibrasi2005] requires of a normal
+  compressor, which nothing measured before. It costs one more compression of the largest
+  object, run on the pool beside the shards. It is never a gate, and a high value is not by
+  itself a fault -- on one independently drawn value per line neither DEFLATE nor PPMd
+  recognizes a 128 KiB repeat -- but it shows a compressor that stopped recognizing
+  repetition at this run's object size. `RunReport` gains the field, so its specified field list changes; it is
+  `None` on a report written before it and on a failure report.
+- `ResourceEstimate` reports `compression_input_bytes`, the exact bytes the distance stage
+  feeds its compressor (`object_count * normalized_bytes`, plus twice the largest object
+  for `ncd_self_largest`), and `max_pair_bytes`, the
+  longest concatenation it compresses. Preflight approved a 50 GB distance stage as readily
+  as a 5 MB one, and the object, pair and matrix figures it did report cannot tell them
+  apart. Both are persisted with the estimate in `manifest.json` and are `None` when read
+  from a run that predates them; neither is a gate.
 - `docs/roadmap.md` states what this library does not implement yet, in the structure the
   issue tree carries: one group per pipeline layer, the sequence by milestone, and the five
   rules every item is held to. The plan lived only in GitHub issues, so a reader of the
@@ -230,6 +505,23 @@ carries anything else, a date included, matches neither and fails the release.
 
 ### Fixed
 
+- The distance stage ran on one worker whatever `workers` said whenever a run had at most
+  10,000 pairs -- 141 objects or fewer -- because the default `pairs_per_shard=10000` made
+  the whole run one shard, and one shard occupies one worker. A checkpoint then covered all
+  of the run or none of it. Few, large objects is the shape of large-data runs, so this hit
+  them hardest: 16 objects of 0.8 MB took 6.2 s on four workers against 5.5 s on one.
+  `pairs_per_shard` now defaults to `"auto"` in both `DistanceConfig` and `ExecutionConfig`,
+  resolved by `DistanceConfig.effective_pairs_per_shard` to at least 64 shards, or one per
+  pair below that, and never more than 10,000 pairs per shard. It depends on the pair count
+  alone, so it never changes a run's identity from one machine to another. The manifest
+  and `report.json`, the failure report included, record the resolved size, and preflight
+  projects checkpoint and memory cost from it. A default run therefore hashes to a new run directory, and a 0.3 run directory is
+  recomputed rather than reused; an explicit integer behaves exactly as before.
+- The compressed size of every object, `C(x)`, was computed serially in the coordinating
+  process before the worker pool existed, which is the fraction `workers / (N + workers - 1)`
+  of the stage -- about a third for ten objects on four workers. One pool now serves the
+  sizes and the shards, and a failure in either reaches the caller with the same typed codes.
+  With both fixes, the 16-object run above takes 2.6 s on four workers, from 6.2 s.
 - `AGENTS.md` described itself as the contract for "DAMICORE 0.2" and qualified four of its
   rules with that version. 0.3.0 shipped and 0.4.0 is in this changelog, so the file
   governed two releases it did not name. The qualifier is removed rather than bumped,
@@ -328,6 +620,48 @@ carries anything else, a date included, matches neither and fails the release.
 
 ### Changed
 
+- **`damicore-distance` measures with PPMd by default, and its NCD values change.**
+  `DistanceConfig.compressor` is now a settings model rather than a name, one per codec:
+  `PpmdCompressor`, the default, PPMd variant I with model restart through `pyppmd`, with
+  `ppmd_order` (2 to 64, default 6) and `ppmd_memory_bytes` (2048 to 4294967259, default 64
+  MiB); `DeflateCompressor`, whose `name` is `"zlib"` or `"gzip"`, with
+  `compression_level`; and `Bzip2Compressor` and `LzmaCompressor`, below. A 0.3
+  `DistanceConfig(compressor="zlib", compression_level=9)` is now
+  `DistanceConfig(compressor=DeflateCompressor(compression_level=9))`, the former
+  `config.compressor` string is `config.compressor.name`, and `config.compression_level` is
+  `config.compressor.compression_level`. A name alone is refused, and the error names the
+  model to write in its place. DEFLATE sees 32 KiB, so
+  past that `zlib` and `gzip` report every pair nearly unrelated: on 128 KiB columns drawn
+  from two vocabularies the distance across them exceeded the distance within one by 0.028
+  under `zlib` and by 0.238 under PPMd. The original DAMICORE implementation already
+  defaulted to PPMd variant I at order 6, and against it the matrices rank with Spearman
+  0.78 to 0.93 under PPMd and 0.49 to 0.65 under `zlib`. `pyppmd>=1.3.1,<1.4` is a new
+  runtime dependency, not an extra, because a default cannot be optional. A setting for a
+  compressor it does not apply to -- `compression_level` with PPMd, a `ppmd_*` setting with
+  `zlib` or `gzip` -- is not a field of that compressor's model, so it is refused rather
+  than ignored, and a PPMd setting outside the codec's
+  bounds is refused because the codec would clamp it silently. The `pyppmd` version joins
+  the checkpoint identity, so a checkpoint from another codec build is refused. See ADR
+  0020.
+- Preflight charges every compressor's stream memory once per worker, from
+  each compressor model's `stream_memory_bytes`, rather than PPMd's model alone. DEFLATE's state, 256
+  KiB at the settings `zlib` and `gzip` use, was never charged, so a `zlib` or `gzip`
+  estimate rises by 256 KiB per worker. See ADR 0021.
+- **`damicore.run`, `damicore.estimate` and both CLI commands use PPMd by default.**
+  `compressor` defaults to `"ppmd"`, and `ppmd_order` and `ppmd_memory_bytes` join
+  `compression_level`, which now defaults to `None`, meaning the compressor's own default.
+  `run(compression_level=9)` with no compressor is therefore refused, since PPMd has no
+  level; pass `compressor="zlib"` with it. `estimate` takes the same four arguments,
+  because preflight now charges the PPMd model once per worker against
+  `max_working_memory_bytes` -- four workers at the default fit the default limit -- and
+  `--compressor`, `--compression-level`, `--ppmd-order` and `--ppmd-memory-bytes` apply to
+  `damicore estimate` as well as `damicore run`. The manifest records each compressor's
+  settings only where it reads them and `None` elsewhere; the two PPMd fields are additive,
+  so a 0.3 manifest still loads. Every default run hashes to a new run directory, and the
+  `pyppmd` version joins the resume fingerprint, so an incomplete run from an earlier build
+  is not resumed. The compressor models are the one statement of which settings a compressor
+  reads: the orchestrator derives which arguments it accepts for each compressor, what it
+  records and what it charges from them.
 - Every distribution's `Documentation` URL now points at the published site,
   `https://delbem-research.github.io/damicore/`, rather than at one Markdown file in the
   repository. The README links it too.

@@ -1,6 +1,7 @@
 import ast
 import json
 import re
+import tomllib
 from collections.abc import Iterator
 from pathlib import Path
 from typing import cast
@@ -11,7 +12,6 @@ import damicore_distance
 import damicore_normalizer
 import damicore_tree_builder
 import pytest
-import tomllib
 from damicore.api import VERSION
 
 pytestmark = pytest.mark.contract
@@ -183,7 +183,14 @@ def test_public_exports_are_exact() -> None:
     ]
     assert damicore_distance.__all__ == [
         "compute_distance_matrix",
+        "codec_fingerprint",
         "DistanceConfig",
+        "PpmdCompressor",
+        "DeflateCompressor",
+        "Bzip2Compressor",
+        "LzmaCompressor",
+        "ConcatPairing",
+        "InterleavePairing",
         "DistanceResult",
         "DistanceMatrixView",
         "DistanceError",
@@ -301,6 +308,9 @@ def test_public_result_models_declare_the_specified_fields() -> None:
         "ncd_min",
         "ncd_max",
         "ncd_out_of_range_count",
+        "ncd_self_largest",
+        "compressor_window_bytes",
+        "pairs_over_window",
         "negative_branch_count",
         "modularity",
         "timings_seconds",
@@ -449,7 +459,7 @@ def test_third_party_runtime_dependencies_are_exact() -> None:
             "pandas>=2.2,<4",
             "pydantic>=2.10,<3",
         },
-        "damicore_distance": {"numpy>=1.26,<3", "pydantic>=2.10,<3"},
+        "damicore_distance": {"numpy>=1.26,<3", "pydantic>=2.10,<3", "pyppmd>=1.3.1,<1.4"},
         "damicore_tree_builder": {"numpy>=1.26,<3", "pydantic>=2.10,<3"},
         "damicore_clusterizer": {"igraph>=1.0,<1.1", "pydantic>=2.10,<3"},
         "damicore": {
@@ -550,8 +560,18 @@ def test_orchestrator_pins_every_stage_within_the_lockstep_minor() -> None:
 
 
 def test_public_packages_support_the_specified_interpreter_range() -> None:
+    """Every package supports one range, and Ruff judges the code against its floor.
+
+    `target-version` restates the floor because the root, whose section every package copy
+    equals, has no `requires-python` for Ruff to infer it from. Held to it here, so raising the
+    floor cannot leave Ruff linting against an interpreter the packages no longer support.
+    """
     for package in sorted(PUBLIC):
         assert _project(package)["requires-python"] == ">=3.11,<3.15"
+    floor = re.match(r">=(\d+)\.(\d+),", str(_project("damicore")["requires-python"]))
+    assert floor is not None
+    target = cast("dict[str, object]", _tool(ROOT / "pyproject.toml")["ruff"])["target-version"]
+    assert target == f"py{floor[1]}{floor[2]}", target
 
 
 def test_publish_allowlist_matches_the_public_workspace_members() -> None:
@@ -606,6 +626,38 @@ def test_the_aggregate_publishes_only_after_the_stages_it_depends_on() -> None:
     # The stages must still be the matrix leg, or "after the stages" would mean one of them.
     assert "matrix:" in blocks["publish-pypi-stages"]
     assert "matrix:" not in blocks["publish-pypi"]
+
+
+def test_notebook_kernels_install_what_the_notebooks_install() -> None:
+    """Every lane that executes the notebooks builds its kernel from one list, and that list
+    covers what the notebooks' own `install` cells ask for beside `damicore`.
+
+    The suite drops those cells, so a package only they install reaches no kernel unless the
+    lane installs it too. 0.6.0 and 0.6.1 stopped at the release smoke that way: ci.yml's
+    kernel had matplotlib and release.yml's, a second hand-written list, did not.
+    """
+    declared = re.search(
+        r"^NOTEBOOK_EXTRAS\s*:=\s*(.+)$",
+        (ROOT / "Makefile").read_text(encoding="utf-8"),
+        re.MULTILINE,
+    )
+    assert declared is not None, "Makefile declares no NOTEBOOK_EXTRAS"
+
+    requested: set[str] = set()
+    for path in sorted((ROOT / "notebooks").glob("*.ipynb")):
+        cells = cast(list[dict[str, object]], json.loads(path.read_text(encoding="utf-8"))["cells"])
+        for cell in cells:
+            metadata = cast(dict[str, list[str]], cell.get("metadata", {}))
+            if "install" not in metadata.get("tags", []):
+                continue
+            for line in "".join(cast(list[str], cell["source"])).splitlines():
+                if line.startswith("%pip install"):
+                    requested |= {word for word in line.split()[2:] if not word.startswith("-")}
+    assert requested - {"damicore"} <= set(declared.group(1).split()), requested
+
+    for workflow in ("ci.yml", "release.yml"):
+        text = (ROOT / ".github/workflows" / workflow).read_text(encoding="utf-8")
+        assert "make -s print-notebook-extras" in text, workflow
 
 
 def test_the_changelog_carries_one_unreleased_section_at_the_top() -> None:
@@ -706,7 +758,8 @@ def test_package_ruff_and_sdist_configuration_does_not_drift() -> None:
 
     tools = {member: _tool(ROOT / "packages" / member / "pyproject.toml") for member in members}
     # The root's rules must reach the code outside `packages/` too: with no section there,
-    # `tests/`, `benchmarks/` and `.github/scripts` fall back to Ruff's built-in defaults.
+    # `tests/`, `benchmarks/`, `scripts/` and `.github/scripts` fall back to Ruff's built-in
+    # defaults.
     root_ruff = _tool(ROOT / "pyproject.toml").get("ruff")
     assert root_ruff is not None, "the repository root declares no [tool.ruff]"
 

@@ -40,8 +40,12 @@ cluster labeling counts once, and so does one that mentions labeling as future w
 
 `evidence-corpus.csv`, beside this page, is one row per document: year, first author, short
 title, role, the object count it reports if it reports one, and one `0`/`1` column per
-capability. **The table below is that file's column sums**, which is what makes the counts
-checkable: load the file, sum the column, compare.
+capability. The title is the document's title cut to its first fifty characters, so it
+identifies a document rather than citing it; where two documents by the same author and year
+cut to the same string, the second carries a `(2)` suffix and they are two distinct works.
+
+**The table below is that file's column sums**, which is what makes the counts checkable:
+load the file, sum the column, compare.
 
 ## What the corpus attests, and what 0.3 has
 
@@ -75,6 +79,26 @@ stable they are.
 quartile 846, the maximum 8,755, and six report more than 1,000. The preflight cap of 1,000
 objects is therefore above the median published study and below the six largest, which is the
 measurement behind the roadmap treating scale as a real limit rather than a theoretical one.
+
+## What has changed since the audit
+
+The table is the audit's reading of the 0.3 source tree and does not move: it is the baseline
+the roadmap was planned against, and it is the column sums of the data file. What the library
+has done since belongs here instead.
+
+**0.4.0 closed "compressors beyond DEFLATE"** — 15 documents, behind only automatic labeling
+(19) and validation (18), and tied at 15 with tree visualization. The compressors the
+distance stage now measures with, and what each one sees, are
+[ADR 0020](../decisions/0020-ppmd-is-the-default-compressor.md) and
+[ADR 0021](../decisions/0021-bzip2-and-lzma-join-the-compressors.md); the work was issues #60
+and #61. As of 0.4.0, nothing else in the table has moved.
+
+**"Objects larger than the compressor window" is detected, not closed.** 0.5.0 refuses a run
+whose largest pair exceeds the window its compressor declares, which turns the condition those
+7 documents report from a silent distortion into a named preflight violation
+([ADR 0023](../decisions/0023-the-compressor-window-is-a-correctness-gate.md), issue #59).
+Measuring such a corpus still needs a representation that fits -- chunking, or a distance that
+does not read the pair as one stream -- so the row stays `absent`.
 
 ## Limitations
 
