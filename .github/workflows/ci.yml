@@ -27,6 +27,19 @@ jobs:
       - uses: ./.github/actions/uv-workspace
       - run: make check
 
+  # The partition the pipeline reports on each canonical case, held exactly to the pinned
+  # baseline. It runs on the action's default interpreter because that is the one the
+  # baseline's codecs were recorded under; under any other it checks the recovery claims only.
+  canonical-cases:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/uv-workspace
+      - run: uv run python benchmarks/ablation.py --check benchmarks/baseline.json
+
   # The site is a pull-request check, not only a publication step: `-W` means an unresolved
   # cross-reference fails here rather than shipping a page that promises a symbol that does
   # not exist, and check_reference.py asserts the rendered API is exactly what `__all__` lists.

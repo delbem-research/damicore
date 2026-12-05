@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       select:
-        description: which of the two specified measurements to run
+        description: which measurement to run
         type: choice
-        options: [sweep, large]
+        options: [sweep, large, ablation]
         default: sweep
   workflow_call:
     inputs:
@@ -33,12 +33,21 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/uv-workspace
 
+      # `ablation` is the full grid over the canonical cases: every compressor and pairing,
+      # minutes of CPU, and a table to read rather than a budget to hold, so it is dispatched
+      # here and never runs on a pull request. The pull-request lane checks the default grid.
       - name: Measure
-        run: >
-          uv run python benchmarks/benchmark_large_csv.py
-          --directory /tmp/damicore-benchmark --rows 100
-          --select ${{ inputs.select }}
-          --output /tmp/damicore-measurements/${{ inputs.select }}.json
+        env:
+          SELECT: ${{ inputs.select }}
+        run: |
+          if [ "$SELECT" = ablation ]; then
+            uv run python benchmarks/ablation.py --grid full \
+              --output /tmp/damicore-measurements/ablation.json
+          else
+            uv run python benchmarks/benchmark_large_csv.py \
+              --directory /tmp/damicore-benchmark --rows 100 \
+              --select "$SELECT" --output "/tmp/damicore-measurements/$SELECT.json"
+          fi
 
       # The 25% regression rule compares against earlier runs, which requires the numbers to
       # outlive the job that produced them. Uploaded even on failure, because a run that broke
