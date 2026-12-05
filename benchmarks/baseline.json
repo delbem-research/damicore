@@ -1,0 +1,61 @@
+{
+  "codec": {
+    "libbz2_probe": "2237",
+    "liblzma_probe": "716",
+    "pyppmd": "1.3.1",
+    "zlib_build": "1.3.2",
+    "zlib_runtime": "1.3.2"
+  },
+  "rows": [
+    {
+      "ari": 1.0,
+      "case": "shared-token-columns",
+      "clusters": 3,
+      "compressor": "ppmd",
+      "config_hash": "cb2afbc5495b1e9047fe7b797615a22aba1557a5c9190f64907df831cd61dec1",
+      "k_rule": "modularity",
+      "pairing": "concat",
+      "partition_sha256": "628a3b45a9dfa86864231ba800ca4efaf5d9f765d012874ac0b79abfcd68942d"
+    },
+    {
+      "ari": 1.0,
+      "case": "own-vocabulary-columns",
+      "clusters": 3,
+      "compressor": "ppmd",
+      "config_hash": "cb2afbc5495b1e9047fe7b797615a22aba1557a5c9190f64907df831cd61dec1",
+      "k_rule": "modularity",
+      "pairing": "concat",
+      "partition_sha256": "628a3b45a9dfa86864231ba800ca4efaf5d9f765d012874ac0b79abfcd68942d"
+    },
+    {
+      "ari": 1.0,
+      "case": "shared-vocabulary-columns",
+      "clusters": 3,
+      "compressor": "ppmd",
+      "config_hash": "cb2afbc5495b1e9047fe7b797615a22aba1557a5c9190f64907df831cd61dec1",
+      "k_rule": "modularity",
+      "pairing": "concat",
+      "partition_sha256": "628a3b45a9dfa86864231ba800ca4efaf5d9f765d012874ac0b79abfcd68942d"
+    },
+    {
+      "ari": 0.8791208791208792,
+      "case": "numeric-range-columns",
+      "clusters": 4,
+      "compressor": "ppmd",
+      "config_hash": "cb2afbc5495b1e9047fe7b797615a22aba1557a5c9190f64907df831cd61dec1",
+      "k_rule": "modularity",
+      "pairing": "concat",
+      "partition_sha256": "a74bc62368bde8dc1aeb13bc5dd890eed84812fa6f8b674cebb0398282f58755"
+    },
+    {
+      "ari": 1.0,
+      "case": "near-copy-files",
+      "clusters": 3,
+      "compressor": "ppmd",
+      "config_hash": "a6183d756a8eeb0b44e0ca344a07a3e094c2e0f5560395e81c8658f0ed451c54",
+      "k_rule": "modularity",
+      "pairing": "concat",
+      "partition_sha256": "a029bafd427918770469e1f655423af9cfed1be07e28bd004c887028db3f292e"
+    }
+  ]
+}
