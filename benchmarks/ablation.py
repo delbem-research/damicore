@@ -18,7 +18,8 @@ a run with a baseline and exits 1 on any difference it holds the pipeline to:
   any codecs.
 
 Under other codecs the partitions are not compared, and the report says so; the other two
-rules hold under any codecs.
+rules hold under any codecs. `--require-codecs` makes other codecs a failure instead, so a
+gate cannot pass while comparing no partition at all.
 """
 
 from __future__ import annotations
@@ -148,6 +149,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--grid", choices=("default", "full"), default="default")
     parser.add_argument("--output", type=Path, help="write the measurements here")
     parser.add_argument("--check", type=Path, help="baseline to hold the measurements to")
+    parser.add_argument(
+        "--require-codecs",
+        action="store_true",
+        help="with --check, fail when the codecs differ from the baseline's",
+    )
     arguments = parser.parse_args(argv)
 
     _check_adjusted_rand()
@@ -174,12 +180,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     if arguments.check is None:
         return 0
     baseline: Row = json.loads(arguments.check.read_text(encoding="utf-8"))
-    if baseline["codec"] != measured["codec"]:
-        sys.stderr.write(
-            f"codecs {measured['codec']} differ from the baseline's {baseline['codec']}: "
-            "the pinned partitions were not compared\n"
-        )
     failures = check(measured, baseline, recovers)
+    if baseline["codec"] != measured["codec"]:
+        mismatch = f"codecs {measured['codec']} differ from the baseline's {baseline['codec']}"
+        if arguments.require_codecs:
+            failures.append(f"{mismatch}; record the baseline under these codecs")
+        else:
+            sys.stderr.write(f"{mismatch}: the pinned partitions were not compared\n")
     for failure in failures:
         sys.stderr.write(f"FAIL {failure}\n")
     return 1 if failures else 0

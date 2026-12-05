@@ -3,8 +3,8 @@
     "libbz2_probe": "2237",
     "liblzma_probe": "716",
     "pyppmd": "1.3.1",
-    "zlib_build": "1.3.2",
-    "zlib_runtime": "1.3.2"
+    "zlib_build": "1.3",
+    "zlib_runtime": "1.3"
   },
   "rows": [
     {

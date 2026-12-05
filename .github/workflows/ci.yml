@@ -28,8 +28,9 @@ jobs:
       - run: make check
 
   # The partition the pipeline reports on each canonical case, held exactly to the pinned
-  # baseline. It runs on the action's default interpreter because that is the one the
-  # baseline's codecs were recorded under; under any other it checks the recovery claims only.
+  # baseline, which is recorded under this job's interpreter. `--require-codecs` fails the job
+  # when the codecs differ, because the check would otherwise pass without comparing a
+  # partition; a runner image that changes them needs the baseline recorded again.
   canonical-cases:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -38,7 +39,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/uv-workspace
-      - run: uv run python benchmarks/ablation.py --check benchmarks/baseline.json
+      - run: uv run python benchmarks/ablation.py --check benchmarks/baseline.json --require-codecs
 
   # The site is a pull-request check, not only a publication step: `-W` means an unresolved
   # cross-reference fails here rather than shipping a page that promises a symbol that does

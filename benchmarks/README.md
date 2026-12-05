@@ -72,13 +72,15 @@ an edit here. CI runs the default grid with `--check benchmarks/baseline.json` a
   codecs.
 
 Under other codecs the partitions are not compared, the other two rules still apply, and the
-script says which codecs it saw. The baseline is recorded under the interpreter the CI job
-uses, uv's managed CPython 3.12, whose zlib differs from a distribution's. A change that moves a partition updates the baseline in
+script says which codecs it saw. `--require-codecs` turns other codecs into a failure, and CI
+passes it: a gate that compares no partition must not pass. The baseline is recorded under the
+CI job's interpreter, the runner's own CPython 3.12, whose zlib is 1.3; uv's managed CPython
+ships a newer zlib and only sees the notice. When the runner's codecs change, the job fails
+until the baseline is recorded again. A change that moves a partition updates the baseline in
 the same pull request, as a reviewed diff:
 
 ```bash
-UV_PROJECT_ENVIRONMENT=/tmp/damicore-managed uv run --managed-python --python 3.12 \
-  python benchmarks/ablation.py --output benchmarks/baseline.json
+uv run python benchmarks/ablation.py --output benchmarks/baseline.json
 ```
 
 The full grid is dispatched through `benchmark.yml` with `select: ablation` and uploaded as
