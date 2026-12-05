@@ -17,7 +17,8 @@ a run with a baseline and exits 1 on any difference it holds the pipeline to:
 - a case that claims recovery reaches an index of 1.0 under the default configuration, under
   any codecs.
 
-Under other codecs only the last holds, and the report says so.
+Under other codecs the partitions are not compared, and the report says so; the other two
+rules hold under any codecs.
 """
 
 from __future__ import annotations
@@ -176,7 +177,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if baseline["codec"] != measured["codec"]:
         sys.stderr.write(
             f"codecs {measured['codec']} differ from the baseline's {baseline['codec']}: "
-            "only the recovery claims were checked\n"
+            "the pinned partitions were not compared\n"
         )
     failures = check(measured, baseline, recovers)
     for failure in failures:

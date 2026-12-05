@@ -71,9 +71,9 @@ an edit here. CI runs the default grid with `--check benchmarks/baseline.json` a
 - a case that claims recovery scores below 1.0 under the default configuration, under any
   codecs.
 
-Under other codecs only the last rule applies, and the script says which codecs it saw. The
-baseline is recorded under the interpreter the CI job uses, uv's managed CPython 3.12, whose
-zlib differs from a distribution's. A change that moves a partition updates the baseline in
+Under other codecs the partitions are not compared, the other two rules still apply, and the
+script says which codecs it saw. The baseline is recorded under the interpreter the CI job
+uses, uv's managed CPython 3.12, whose zlib differs from a distribution's. A change that moves a partition updates the baseline in
 the same pull request, as a reviewed diff:
 
 ```bash
