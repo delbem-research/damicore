@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "identity": {
+    "package": "damicore-normalizer",
+    "version": "0.3.0",
+    "tag": "v0.3.0",
+    "commit": "4980c1737ad458347aafb2d052d25518d0690bf2",
+    "source": "packages/damicore_normalizer",
+    "usp_case": "PC-2026-0060",
+    "inpi": {
+      "archive": "damicore-normalizer-0.3.0-inpi.zip",
+      "sha512": "710d2f43af80f4ba13900963a89f07393b9cfefc1e78050a3c4c673ab03a284dcad858d8ad76de0a51f582bfd6c3e66fd896a64c4b56139be8d917a96f57337d",
+      "archive_verified": true
+    }
+  },
+  "form": {
+    "program": {
+      "title": "DAMICORE-NORMALIZER 0.3.0",
+      "protection": "Programa de Computador",
+      "creation_date": "2026-09-09",
+      "languages": [
+        "Python"
+      ],
+      "program_types": ["TC01", "UT01"],
+      "application_fields": ["IF10", "MT06"],
+      "derivation": "Não",
+      "intellectual_nature": "Não"
+    },
+    "creation": {
+      "keywords": [
+        "Normalização de dados",
+        "Serialização canônica",
+        "Preparação de dados",
+        "Particionamento de datasets",
+        "Integridade SHA-256",
+        "Mineração de dados"
+      ],
+      "external_institutions": {
+        "participated": null,
+        "records": null
+      }
+    },
+    "creators": null,
+    "technology_transfer": {
+      "viability": {
+        "application": {
+          "choice": "Um novo produto/processo",
+          "justification": "Biblioteca independente que transforma tabelas e corpora em objetos canônicos, verificáveis por SHA-256, para análise computacional."
+        },
+        "cost": {
+          "choice": null,
+          "justification": "Instalável como pacote Python e executável localmente em computadores convencionais. Não há estudo comparativo de custo total com alternativas."
+        },
+        "quality": {
+          "choice": null,
+          "justification": "Registra codificação, tamanho e SHA-256 dos objetos e valida entradas. Não há estudo comparativo de qualidade com outros programas."
+        },
+        "logistics": {
+          "choice": null,
+          "justification": "Pode ser distribuído como pacote Python e executado localmente, sem transporte de amostras físicas ou infraestrutura industrial."
+        },
+        "performance": {
+          "choice": null,
+          "justification": "Lê tabelas incrementalmente e limita arquivos simultaneamente abertos. Não há benchmarks comparativos que comprovem superioridade."
+        },
+        "production": {
+          "choice": "Não altera",
+          "justification": "Não modifica diretamente processos físicos de produção; pode integrar fluxos digitais de preparação de dados."
+        },
+        "sustainability": {
+          "choice": null,
+          "justification": "Executa em infraestrutura computacional convencional; não há análise quantitativa do consumo energético ou impacto ambiental."
+        },
+        "application_requirements": {
+          "choice": "Utiliza máquinas, processos ou insumos disponíveis no Brasil",
+          "justification": "Necessita de computador, Python compatível e dependências de software públicas; não requer equipamento industrial específico."
+        },
+        "availability": null
+      },
+      "interested_institutions": null,
+      "commercialization": {
+        "start_company": null,
+        "joint_projects": null,
+        "public_interest": null,
+        "replicable": null,
+        "industrial_investment": null,
+        "tests_performed": "Sim",
+        "tests_description": "Testes automatizados (pytest) da versão 0.3.0: 214 casos aprovados, com 99% de cobertura de linhas e ramos do código, além de 28 testes de contrato entre etapas e de ponta a ponta do pipeline. Verificam: bytes idênticos para a mesma tabela em CSV e em XLSX; resultado independente do tamanho do bloco de leitura; preservação exata de arquivos binários; fórmulas de planilha nunca avaliadas; quebras naturais de Fisher–Jenks comparadas com busca exaustiva e com um segundo algoritmo independente; leitura numérica exata; detecção de alteração da fonte durante a leitura, de artefatos corrompidos e de falhas de escrita; recusa de entradas inválidas com código de erro estável; memória limitada na leitura de planilhas grandes. São testes de software automatizados e reprodutíveis, executados a cada alteração do código; não incluem comparação de desempenho com produtos de mercado.",
+        "legal_requirements": "Observar licença Apache-2.0 do módulo e licenças de suas dependências. O tratamento de dados pessoais, se realizado, deve respeitar a LGPD; exigências setoriais dependem da aplicação.",
+        "university_company_interaction": null
+      },
+      "market": {
+        "countries": null,
+        "demand_justification": "Aplicação potencial em pesquisa científica, tratamento de bases tabulares e análise de corpora digitais. É um pacote Python distribuído publicamente, mas não há pesquisa de mercado que quantifique clientes, demanda ou receitas."
+      },
+      "similar_products": [
+        {
+          "produto_processo": "OpenRefine",
+          "empresa_organizacao": "Projeto OpenRefine",
+          "diferencial": "OpenRefine oferece limpeza e transformação interativa de dados. O Normalizer é uma biblioteca Python voltada à materialização canônica de objetos, SHA-256 e manifestos para etapas posteriores do DAMICORE.",
+          "fonte_publica": "https://openrefine.org/"
+        }
+      ],
+      "technology_readiness_level": null,
+      "sectors": [
+        "Tecnologias da Comunicação e Informação"
+      ]
+    },
+    "funding": {
+      "received": null,
+      "records": null
+    },
+    "attachments": {
+      "memorial": "memorial.pdf",
+      "justification": "justification.pdf",
+      "source_code": "source-code.pdf",
+      "additional": null
+    }
+  },
+  "guidance": {
+    "program.creation_date": "Data definida pelo responsável: publicação da versão 0.3.0 (tag v0.3.0, commit de 09/09/2026).",
+    "program.program_types": "Códigos conferidos na lista do Portal USP e idênticos aos do registro INPI da tag v0.3.0: TC01 - Aplicações Técnico-Científicas; UT01 - Utilitários.",
+    "program.application_fields": "IF10 - Informação: Genérico (processamento de dados); MT06 - Matemática Aplicada (modelo matemático; análise estatística). Idênticos ao registro INPI da tag v0.3.0 e conferidos na tabela oficial de campos de aplicação do INPI (campo_de_aplicacao.pdf).",
+    "program.derivation": "Não. Primeiro registro do software (só a 0.3.0 consta em scripts/inpi/registrations); as versões 0.1.0 e 0.2.0 são dos mesmos autores e nunca foram registradas. Comparação com brunokim/damicore-python e o fork manasRK: 0 linhas de código em comum; ele foi referência metodológica (CITATION.cff), não código adaptado. Dependências (pandas, openpyxl, pydantic, numpy, igraph) são usadas como bibliotecas, não modificadas.",
+    "program.intellectual_nature": "Não. O repositório não registra patente, marca ou desenho industrial associados; a única menção a patentes é a cláusula padrão da licença Apache-2.0. Se houver pedido de patente ou de marca DAMICORE, alterar para Sim.",
+    "creation.keywords": "Enter reviewed keywords individually.",
+    "creation.external_institutions": "Confirmar colaboração de instituição externa à USP e preencher participantes quando houver.",
+    "creators": "Informar somente criadores intelectuais deste módulo, seus vínculos, participações e campos adicionais do Portal.",
+    "technology_transfer.viability.availability": "Disponibilidade semanal do(s) responsável(is), informação pessoal/institucional a confirmar.",
+    "technology_transfer.interested_institutions": "Registrar somente instituições com interesse efetivamente identificado; não confundir usuários potenciais com interessados reais.",
+    "technology_transfer.market.countries": "Sugestão: Brasil, dada a aplicação potencial em instituições nacionais. É necessário confirmar as regiões para as quais exista justificativa de mercado.",
+    "technology_transfer.market.demand_justification": "Texto descreve potencial de aplicação, não demanda de mercado comprovada.",
+    "technology_transfer.similar_products": "Comparáveis funcionais identificados por documentação pública; confirmar os campos e o enquadramento no diálogo da USP.",
+    "technology_transfer.technology_readiness_level": "Não há evidência suficiente para TRL exato: confirmar validação prática e ambiente operacional, além de testes automatizados.",
+    "technology_transfer.sectors": "Setor técnico consistente com o software; conferir nome exato da opção no Portal.",
+    "funding.received": "Declarar se bolsas, auxílios ou projetos financiaram o desenvolvimento específico deste módulo.",
+    "funding.records": "Caso a resposta seja Sim, informar agência, número do projeto, destinatário e demais dados pedidos pelo portal.",
+    "attachments.additional": "Conferir eventuais documentos complementares solicitados pela AUSPIN e decisões de titularidade.",
+    "unverified_dialogs": [
+      "Incluir Criador",
+      "Incluir Instituição",
+      "Incluir Produto/Processo Similar",
+      "Incluir Anexo",
+      "Fomento quando a resposta for Sim",
+      "Seletores de tipo, campo de aplicação, derivação e natureza intelectual"
+    ],
+    "technology_transfer.viability.application": "Compare with evidence and justify in <=250 characters.",
+    "technology_transfer.viability.cost": "Compare with evidence and justify in <=250 characters.",
+    "technology_transfer.viability.quality": "Compare with evidence and justify in <=250 characters.",
+    "technology_transfer.viability.logistics": "Compare with evidence and justify in <=250 characters.",
+    "technology_transfer.viability.performance": "Compare with evidence and justify in <=250 characters.",
+    "technology_transfer.viability.production": "Compare with evidence and justify in <=250 characters.",
+    "technology_transfer.viability.sustainability": "Compare with evidence and justify in <=250 characters.",
+    "technology_transfer.viability.application_requirements": "Compare with evidence and justify in <=250 characters.",
+    "technology_transfer.commercialization.start_company": "Depende da intenção pessoal dos criadores; não preencher automaticamente.",
+    "technology_transfer.commercialization.joint_projects": "Depende do interesse efetivo em cooperação empresarial; não preencher automaticamente.",
+    "technology_transfer.commercialization.public_interest": "Pode haver interesse público em pesquisa científica, mas a classificação depende da avaliação dos criadores/USP.",
+    "technology_transfer.commercialization.replicable": "A licença Apache-2.0 permite redistribuição conforme seus termos; isso não comprova facilidade técnica ou comercial. Confirmar a interpretação da questão.",
+    "technology_transfer.commercialization.industrial_investment": "Software não requer planta industrial para uso padrão; confirmar opção disponível no Portal e custos reais da aplicação pretendida.",
+    "technology_transfer.commercialization.tests_performed": "Sim. Colar tests_description no campo \"Descreva, sucintamente, os testes realizados\". Números medidos executando os testes da tag v0.3.0 em 11/11/2026.",
+    "technology_transfer.commercialization.legal_requirements": "Texto técnico e de licenciamento; precisa de validação institucional/jurídica se for usado como declaração legal.",
+    "technology_transfer.commercialization.university_company_interaction": "Informar somente interações empresariais comprovadas; não presumir ausência.",
+    "technology_transfer.viability.application.choice": "Seleção técnica preliminar (Um novo produto/processo); confirmar o enquadramento junto ao responsável antes de enviar à USP.",
+    "technology_transfer.viability.production.choice": "Seleção técnica preliminar (Não altera); confirmar o enquadramento junto ao responsável antes de enviar à USP.",
+    "technology_transfer.viability.application_requirements.choice": "Seleção técnica preliminar (Utiliza máquinas, processos ou insumos disponíveis no Brasil); confirmar o enquadramento junto ao responsável antes de enviar à USP.",
+    "technology_transfer.viability.comparison_pending": "A classificação Superior/Inferior/Similar, de vantagem logística e de sustentabilidade exige base comparativa; não foi encontrada evidência técnica suficiente para essa escolha."
+  }
+}
