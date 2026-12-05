@@ -117,8 +117,9 @@ UNDECLARED: frozenset[str] = frozenset()
 
 
 # The modules that are not scientific code: orchestration, configuration, error types, I/O
-# and artifact plumbing, and the private test generator. They decide no result, so they owe
-# no basis and are held to the ordinary coverage floor rather than the critical one.
+# and artifact plumbing, and the private test generator and its canonical cases. They decide
+# no result, so they owe no basis and are held to the ordinary coverage floor rather than the
+# critical one.
 #
 # This list may grow, and that is the difference between it and `UNDECLARED` above. Most
 # modules are not scientific; what matters is that the choice is made and written down, by
@@ -132,6 +133,7 @@ NOT_SCIENTIFIC: frozenset[str] = frozenset(
     {
         "api",
         "artifacts",
+        "cases",
         "cli",
         "config",
         "errors",
