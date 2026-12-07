@@ -1369,6 +1369,24 @@ def test_a_refusal_without_a_second_look_advises_what_can_admit_it(
         assert not_advised not in message
 
 
+@pytest.mark.parametrize(
+    ("memory", "cause"),
+    [(67_108_864, "restarted"), (67_108_864, "no_look"), (2_147_483_630, "no_look")],
+)
+def test_a_model_refusal_names_the_way_past_the_model(
+    memory: int, cause: Literal["restarted", "no_look"]
+) -> None:
+    """Raising the model ends at the codec's ceiling and lifting the check measures the
+    restart, so a refusal naming only those leaves an object no model holds with no admitted
+    move. Every refusal also names the pairing whose gate does not read the object's size
+    (ADR 0026)."""
+    settings = DistanceConfig(compressor=PpmdCompressor(ppmd_memory_bytes=memory))
+    message = str(distance_api._model_capacity_error("The object 'x'", settings, cause=cause))
+    assert "pairing 'interleave'" in message
+    assert "declares a window" in message
+    assert message.endswith("See ADRs 0025 and 0026.")
+
+
 def test_a_caller_who_allows_the_restart_gets_the_measurement(tmp_path: Path) -> None:
     payloads = [_restarting_object(), _column(1, 10, 262_144)]
     manifest_path = _normalization_manifest(tmp_path / "normalized", payloads)

@@ -902,6 +902,13 @@ def test_the_refusal_advises_on_the_gates_it_actually_tripped(tmp_path: Path) ->
     assert _SCALE_GUIDANCE not in message
 
 
+def test_the_window_guidance_does_not_offer_ppmd_as_ungated() -> None:
+    """PPMd declares no window and is checked per measurement instead (ADR 0025). Guidance
+    that named it only as declaring none sent a caller with large objects to a compressor
+    that refuses them later, after the objects are written."""
+    assert "refuses one that fills its model (ADR 0025)" in _WINDOW_GUIDANCE
+
+
 def test_the_default_compressor_declares_no_window_and_is_not_gated(tmp_path: Path) -> None:
     """PPMd has a model, not a window, so the same source it would gate on runs ungated."""
     preview = estimate(_wide_csv(tmp_path), split="columns", execution=ExecutionConfig(workers=1))
