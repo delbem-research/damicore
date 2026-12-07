@@ -122,8 +122,9 @@ _SCALE_GUIDANCE = (
 _WINDOW_GUIDANCE = (
     "A pair longer than the window its compressor declares is compressed with one object out "
     "of view, so C(xy) approaches C(x) + C(y) and every distance moves toward 1 while still "
-    "looking like a measurement. Choose a compressor whose window holds the pair -- `ppmd`, "
-    "the default, declares none, and `lzma` matches across its dictionary -- interleave the "
+    "looking like a measurement. Choose a compressor whose window holds the pair -- `lzma` "
+    "matches across its dictionary, and `ppmd`, the default, declares none but is checked "
+    "pair by pair instead and refuses one that fills its model (ADR 0025) -- interleave the "
     "pair in blocks the window holds (pairing='interleave', --pairing interleave), or raise "
     "ResourceLimits.max_pair_window_factor (--max-pair-window-factor) to measure anyway; the "
     "run records the factor it was admitted under, and report.json counts the pairs above the "

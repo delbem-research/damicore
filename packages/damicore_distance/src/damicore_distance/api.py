@@ -621,8 +621,14 @@ def _model_capacity_error(
             "model, which would tell"
         )
         advice = "Raise max_working_memory_bytes or ppmd_memory_bytes, or set"
+    # Raising the model ends at the codec's ceiling and lifting the check measures the restart,
+    # so the refusal also names the move whose reach does not depend on the object's size.
     return DistanceError(
-        f"{subject} {found}. {advice} allow_model_restart to measure anyway. See ADR 0025.",
+        f"{subject} {found}. {advice} allow_model_restart to measure anyway. For objects no "
+        "model the codec takes will hold, interleave the pair (pairing 'interleave') under a "
+        "compressor that declares a window, such as zlib: the window then has to hold one "
+        "block of each object, not the objects, and the pair measures what the two share at "
+        "aligned offsets. Or measure smaller objects. See ADRs 0025 and 0026.",
         code="model_capacity_error",
     )
 
