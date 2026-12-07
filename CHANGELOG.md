@@ -5,6 +5,24 @@ style: `.github/scripts/version_guard.py` refuses to tag a version whose section
 and `release.yml` extracts the section verbatim as the GitHub Release body. A heading that
 carries anything else, a date included, matches neither and fails the release.
 
+## 0.7.3
+
+### Fixed
+
+- **A PPMd refusal names the way past the model.** `model_capacity_error` advised raising
+  `ppmd_memory_bytes` or setting `allow_model_restart`. For objects no model the codec takes
+  will hold, the first ends at the codec's ceiling and the second measures the restart, so
+  the refusal named no admitted move. It now also names interleaving the pair under a
+  compressor that declares a window, where the window has to hold one block of each object
+  and not the objects, and measuring smaller objects.
+- **The window refusal no longer offers `ppmd` as ungated.** The `compressor_window` guidance
+  named PPMd as declaring no window, which sent a caller with large objects to a compressor
+  that refuses them later, after the objects are written. It now says PPMd is checked pair by
+  pair instead and refuses one that fills its model.
+
+Error codes and classes are unchanged, and so is every value: only the two messages move
+([#150](https://github.com/delbem-research/damicore/pull/150)).
+
 ## 0.7.2
 
 ### Fixed
