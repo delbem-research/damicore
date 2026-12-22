@@ -105,6 +105,18 @@ def test_stage_readme_examples_run_and_chain(tmp_path: Path) -> None:
 
 
 def test_aggregate_readme_examples_run(tmp_path: Path) -> None:
-    _fixtures(tmp_path)
     for index, source in enumerate(_examples("damicore")):
         _run(source, tmp_path, f"damicore_{index}")
+    assert PYTHON_BLOCK.findall((ROOT / "README.md").read_text(encoding="utf-8")) == _examples(
+        "damicore"
+    )
+
+
+def test_cli_quickstart_runs_without_inputs(tmp_path: Path) -> None:
+    def quickstart(readme: Path) -> str:
+        blocks = re.findall(r"^```bash\n(.*?)^```", readme.read_text(encoding="utf-8"), re.M | re.S)
+        return next(block for block in blocks if "damicore run" in block)
+
+    source = quickstart(ROOT / "README.md")
+    subprocess.run(["bash", "-e", "-c", source], cwd=tmp_path, timeout=300, check=True)
+    assert quickstart(ROOT / "packages/damicore/README.md") == source
