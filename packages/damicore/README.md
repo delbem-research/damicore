@@ -28,35 +28,54 @@ pip install damicore
 
 ## Python
 
+This example creates its own inputs and results in a temporary directory.
+They are removed when the example finishes. The main guard lets worker
+processes import the script safely.
+
 ```python
-from damicore import ExecutionConfig, ResourceLimits, estimate, load_result, run
+import csv
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-# `workers="auto"` opens a process pool whose workers re-import the calling module, so in a
-# `.py` script this call must sit under the guard below. A notebook or REPL satisfies it too.
+from damicore import estimate, load_result, run
+
 if __name__ == "__main__":
-    preview = estimate("dataset.csv", split="columns")
-    result = run(
-        "dataset.csv",
-        split="columns",
-        execution=ExecutionConfig(workers="auto", limits=ResourceLimits()),
-    )
-    result.membership
-    result.distance_matrix.head()
-    result.close()
+    with TemporaryDirectory() as directory:
+        root = Path(directory)
+        dataset = root / "dataset.csv"
+        with dataset.open("w", newline="", encoding="utf-8") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(["north", "south", "east", "west"])
+            writer.writerows([(12, 23, 13, 21), (14, 25, 15, 24), (11, 22, 12, 20)])
 
-    restored = load_result(result.artifacts.run_dir)
-    restored.close()
+        # Each column is one object.
+        print(estimate(dataset, split="columns").model_dump())
+        result = run(dataset, split="columns", output_dir=root / "results" / "columns")
+        print(result.membership)
+        print(result.clusters)
+        print(result.tree_newick)
+        print(result.distance_matrix.head())
+        run_dir = result.artifacts.run_dir
+        result.close()
 
-    # A worksheet is the same split read from a workbook. `sheet` names the worksheet and
-    # is required when the workbook holds more than one.
-    worksheet = run("dataset.xlsx", source_kind="xlsx", split="columns")
-    worksheet.close()
+        restored = load_result(run_dir)
+        print(restored.membership)
+        restored.close()
 
-    # Files that already are the objects. Nothing is split, so no delimiter or encoding
-    # applies; the bytes are adopted as they are, text or binary.
-    corpus = run("corpus", source_kind="files")
-    corpus.close()
+        # Each file is one object.
+        corpus = root / "corpus"
+        corpus.mkdir()
+        (corpus / "oak.txt").write_text("Oak trees grow from acorns.", encoding="utf-8")
+        (corpus / "pine.txt").write_text("Pine trees grow from seeds in cones.", encoding="utf-8")
+        (corpus / "moon.txt").write_text("The Moon orbits Earth.", encoding="utf-8")
+        files = run(corpus, source_kind="files", output_dir=root / "results" / "files")
+        print(files.membership)
+        files.close()
 ```
+
+For Excel, skip the CSV creation step. Pass your workbook path and
+`source_kind="xlsx"` to both `estimate` and `run`. Keep `split="columns"` and
+set `sheet` to the worksheet name if the workbook has multiple sheets.
 
 `estimate` reports the exact cost of a run — objects, pairs, matrix bytes, working
 memory, free disk, and the bytes the compressor will read — without creating anything.
@@ -74,6 +93,26 @@ window holds a block pair still matches aligned content of objects larger than t
 `pairing="concat"`, the default, compresses one object after the other.
 
 ## Command line
+
+Run this Bash example independently. It creates a fresh directory under
+`results/` and prints its location so you can inspect the files afterward.
+
+```bash
+(
+    set -e
+    mkdir -p results
+    work=$(mktemp -d results/example.XXXXXX)
+    echo "$work"
+    cd "$work"
+    mkdir corpus
+    echo "Oak trees grow from acorns." > corpus/oak.txt
+    echo "Pine trees grow from seeds in cones." > corpus/pine.txt
+    echo "The Moon orbits Earth." > corpus/moon.txt
+    damicore run corpus --source files
+)
+```
+
+For your own data, replace the paths in these commands with your files or directories.
 
 ```bash
 damicore estimate dataset.csv --json

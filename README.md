@@ -22,48 +22,71 @@ files that already are the objects, text or binary, with nothing to split.
 pip install damicore
 ```
 
+This example creates its own inputs and results in a temporary directory.
+They are removed when the example finishes. The main guard lets worker
+processes import the script safely.
+
 ```python
+import csv
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from damicore import estimate, run
-
-# The default worker count opens a process pool, and each worker re-imports the calling
-# module. In a `.py` script the call must therefore sit under this guard. A notebook or REPL
-# also satisfies it, so the guard is safe everywhere; `ExecutionConfig(workers=1)` avoids the
-# pool entirely.
-SAMPLES = Path("data/samples")
+from damicore import estimate, load_result, run
 
 if __name__ == "__main__":
-    preview = estimate(SAMPLES / "dataset.csv", split="columns")
-    print(preview.model_dump())
+    with TemporaryDirectory() as directory:
+        root = Path(directory)
+        dataset = root / "dataset.csv"
+        with dataset.open("w", newline="", encoding="utf-8") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(["north", "south", "east", "west"])
+            writer.writerows([(12, 23, 13, 21), (14, 25, 15, 24), (11, 22, 12, 20)])
 
-    result = run(SAMPLES / "dataset.csv", split="columns", output_dir="results/dataset")
-    print(result.membership)
-    print(result.clusters)
-    print(result.tree_newick)
-    print(result.distance_matrix.head())
-    result.close()
+        # Each column is one object.
+        print(estimate(dataset, split="columns").model_dump())
+        result = run(dataset, split="columns", output_dir=root / "results" / "columns")
+        print(result.membership)
+        print(result.clusters)
+        print(result.tree_newick)
+        print(result.distance_matrix.head())
+        run_dir = result.artifacts.run_dir
+        result.close()
 
-    # A worksheet. `sheet=` is required when the workbook holds more than one.
-    sheet_result = run(
-        SAMPLES / "dataset.xlsx",
-        source_kind="xlsx",
-        split="columns",
-        output_dir="results/workbook",
-    )
-    print(sheet_result.membership)
-    sheet_result.close()
+        restored = load_result(run_dir)
+        print(restored.membership)
+        restored.close()
 
-    # A corpus: every file is an object, so there is no split, delimiter, or encoding.
-    corpus_result = run(SAMPLES / "corpus", source_kind="files", output_dir="results/corpus")
-    print(corpus_result.membership)
-    corpus_result.close()
+        # Each file is one object.
+        corpus = root / "corpus"
+        corpus.mkdir()
+        (corpus / "oak.txt").write_text("Oak trees grow from acorns.", encoding="utf-8")
+        (corpus / "pine.txt").write_text("Pine trees grow from seeds in cones.", encoding="utf-8")
+        (corpus / "moon.txt").write_text("The Moon orbits Earth.", encoding="utf-8")
+        files = run(corpus, source_kind="files", output_dir=root / "results" / "files")
+        print(files.membership)
+        files.close()
 ```
 
+For Excel, skip the CSV creation step. Pass your workbook path and
+`source_kind="xlsx"` to both `estimate` and `run`. Keep `split="columns"` and
+set `sheet` to the worksheet name if the workbook has multiple sheets.
+
+Run this Bash example independently. It creates a fresh directory under
+`results/` and prints its location so you can inspect the files afterward.
+
 ```bash
-damicore run data/samples/dataset.csv --split columns --output-dir results/dataset
-damicore run data/samples/dataset.xlsx --source xlsx --split columns --output-dir results/workbook
-damicore run data/samples/corpus --source files --output-dir results/corpus
+(
+    set -e
+    mkdir -p results
+    work=$(mktemp -d results/example.XXXXXX)
+    echo "$work"
+    cd "$work"
+    mkdir corpus
+    echo "Oak trees grow from acorns." > corpus/oak.txt
+    echo "Pine trees grow from seeds in cones." > corpus/pine.txt
+    echo "The Moon orbits Earth." > corpus/moon.txt
+    damicore run corpus --source files
+)
 ```
 
 The default exact algorithm accepts at most 1,000 objects, 500,000 pairs, and
