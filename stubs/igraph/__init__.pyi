@@ -2,7 +2,8 @@
 
 igraph ships no `py.typed`, so without this every call through it is `Unknown` and the
 untypedness spreads into `damicore_clusterizer` and anything that reads its results. This
-declares only the members `tree_graph` and `fastgreedy` call, which keeps the boundary
+declares only the members `tree_graph` and `fastgreedy` call, and the partition comparison
+`benchmarks/ablation.py` scores against a planted grouping, which keeps the boundary
 explicit and reviewable; a member used but not declared here is a type error rather than a
 silent `Any`. Behaviour is still verified by the package's own tests against real igraph.
 """
@@ -36,3 +37,10 @@ class Graph:
     def es(self) -> _AttributeSequence: ...
     def is_connected(self) -> bool: ...
     def community_fastgreedy(self, weights: str | None = ...) -> VertexDendrogram: ...
+
+def compare_communities(
+    comm1: Sequence[int],
+    comm2: Sequence[int],
+    method: str = ...,
+    remove_none: bool = ...,
+) -> float: ...

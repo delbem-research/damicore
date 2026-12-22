@@ -43,5 +43,15 @@ run("/content/corpus", source_kind="files", output_dir="/content/corpus-run")
 ```
 
 On Colab, keep active processing under `/content`; mounted Drive is better used
-as the final destination. No repository checkout, `apt`, or `sys.path` change is
-required.
+as the final destination. `save` writes one file per artifact, so many runs to a
+mounted Drive can hit its rate limit. Save them under `/content` and copy one archive
+instead. An unpacked run still verifies through `load_result`:
+
+```python
+import shutil
+
+archive = shutil.make_archive("/content/damicore-results", "zip", "/content/results")
+shutil.copy(archive, "/content/drive/MyDrive/")
+```
+
+No repository checkout, `apt`, or `sys.path` change is required.

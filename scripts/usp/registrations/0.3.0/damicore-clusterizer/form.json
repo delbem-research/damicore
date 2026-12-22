@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "identity": {
+    "package": "damicore-clusterizer",
+    "version": "0.3.0",
+    "tag": "v0.3.0",
+    "commit": "4980c1737ad458347aafb2d052d25518d0690bf2",
+    "source": "packages/damicore_clusterizer",
+    "usp_case": null,
+    "inpi": {
+      "archive": "damicore-clusterizer-0.3.0-inpi.zip",
+      "sha512": "574e0e2f320d54e6117164040434e40cf391d2bd16840690d9af51102eab27273aca9877d556682bef283ab63aa87fb1bd97cfa842e08377cd505f72f313888f",
+      "archive_verified": true
+    }
+  },
+  "form": {
+    "program": {
+      "title": "DAMICORE-CLUSTERIZER 0.3.0",
+      "protection": "Programa de Computador",
+      "creation_date": "2026-09-09",
+      "languages": [
+        "Python"
+      ],
+      "program_types": ["TC01", "TC03"],
+      "application_fields": ["IF10", "MT06"],
+      "derivation": "Não",
+      "intellectual_nature": "Não"
+    },
+    "creation": {
+      "keywords": [
+        "Detecção de comunidades",
+        "FastGreedy",
+        "Agrupamento de dados",
+        "Modularidade",
+        "Redes ponderadas"
+      ],
+      "external_institutions": {
+        "participated": null,
+        "records": null
+      }
+    },
+    "creators": null,
+    "technology_transfer": {
+      "viability": {
+        "application": {
+          "choice": "Um novo produto/processo",
+          "justification": "Biblioteca que converte árvores DAMICORE em associações de clusters de objetos, com saída de grupos verificável."
+        },
+        "cost": {
+          "choice": null,
+          "justification": "Executa como pacote Python com dependência de igraph em computadores comuns. Não há comparação documentada de custos."
+        },
+        "quality": {
+          "choice": null,
+          "justification": "Valida a árvore e a cobertura das folhas e estabiliza a ordenação dos clusters. Não há comparação formal de qualidade."
+        },
+        "logistics": {
+          "choice": null,
+          "justification": "Utiliza arquivos JSON como entrada e produz CSV/JSON, facilitando integração em aplicações digitais."
+        },
+        "performance": {
+          "choice": null,
+          "justification": "Emprega FastGreedy do igraph para detecção de comunidades. Não há benchmarking comparativo disponível."
+        },
+        "production": {
+          "choice": "Não altera",
+          "justification": "Executa agrupamento de dados digitais e não modifica diretamente processos industriais de produção."
+        },
+        "sustainability": {
+          "choice": null,
+          "justification": "Não requer consumíveis industriais específicos, mas seu consumo de recursos e impacto ambiental não foram quantificados."
+        },
+        "application_requirements": {
+          "choice": "Utiliza máquinas, processos ou insumos disponíveis no Brasil",
+          "justification": "Requer computador com Python e a biblioteca igraph, sem necessidade de equipamento industrial dedicado."
+        },
+        "availability": null
+      },
+      "interested_institutions": null,
+      "commercialization": {
+        "start_company": null,
+        "joint_projects": null,
+        "public_interest": null,
+        "replicable": null,
+        "industrial_investment": null,
+        "tests_performed": "Sim",
+        "tests_description": "Testes automatizados (pytest) da versão 0.3.0: 41 casos aprovados, com 100% de cobertura de linhas e ramos do código, além de 28 testes de contrato entre etapas e de ponta a ponta do pipeline. Verificam: atribuição determinística de todos os objetos a grupos; recuperação de grupos conhecidos, planejados na árvore de teste, sem depender do ramo mais curto; pesos invariantes à mudança de escala dos comprimentos; ramo negativo tratado como a ligação mais fraca; remoção correta da raiz; recusa de árvores inválidas, de comprimentos nulos e de mais grupos que objetos; nenhum arquivo parcial em caso de falha. São testes de software automatizados e reprodutíveis, executados a cada alteração do código; não incluem comparação de desempenho com produtos de mercado.",
+        "legal_requirements": "Observar licença Apache-2.0, licença da biblioteca igraph e demais dependências. A conformidade com normas de proteção de dados ou setoriais depende da aplicação efetiva.",
+        "university_company_interaction": null
+      },
+      "market": {
+        "countries": null,
+        "demand_justification": "Uso potencial em projetos científicos e ferramentas de análise de similaridade que necessitem transformar árvores em grupos de objetos. O módulo é disponibilizado publicamente, mas não existem dados verificados de mercado, clientes ou receitas."
+      },
+      "similar_products": [
+        {
+          "produto_processo": "python-igraph — community_fastgreedy",
+          "empresa_organizacao": "Projeto igraph",
+          "diferencial": "O Clusterizer usa o próprio FastGreedy do igraph, acrescentando validação de árvores DAMICORE, transformação de comprimentos em pesos e projeção determinística das comunidades para folhas.",
+          "fonte_publica": "https://python.igraph.org/en/latest/api/igraph.community.html"
+        },
+        {
+          "produto_processo": "AgglomerativeClustering",
+          "empresa_organizacao": "Projeto scikit-learn",
+          "diferencial": "Ambos são aplicáveis a agrupamento, mas utilizam métodos distintos. Clusterizer parte de uma árvore e detecta comunidades em um grafo ponderado, não de ligações aglomerativas convencionais.",
+          "fonte_publica": "https://scikit-learn.org/stable/modules/generated/sklearn.cluster.AgglomerativeClustering.html"
+        }
+      ],
+      "technology_readiness_level": null,
+      "sectors": [
+        "Tecnologias da Comunicação e Informação"
+      ]
+    },
+    "funding": {
+      "received": null,
+      "records": null
+    },
+    "attachments": {
+      "memorial": "memorial.pdf",
+      "justification": "justification.pdf",
+      "source_code": "source-code.pdf",
+      "additional": null
+    }
+  },
+  "guidance": {
+    "program.creation_date": "Data definida pelo responsável: publicação da versão 0.3.0 (tag v0.3.0, commit de 09/09/2026).",
+    "program.program_types": "Códigos conferidos na lista do Portal USP e idênticos aos do registro INPI da tag v0.3.0: TC01 - Aplicações Técnico-Científicas; TC03 - Reconhecimento de Padrões.",
+    "program.application_fields": "IF10 - Informação: Genérico (processamento de dados); MT06 - Matemática Aplicada (modelo matemático; análise estatística). Idênticos ao registro INPI da tag v0.3.0 e conferidos na tabela oficial de campos de aplicação do INPI (campo_de_aplicacao.pdf).",
+    "program.derivation": "Não. Primeiro registro do software (só a 0.3.0 consta em scripts/inpi/registrations); as versões 0.1.0 e 0.2.0 são dos mesmos autores e nunca foram registradas. Comparação com brunokim/damicore-python e o fork manasRK: 0 linhas de código em comum; ele foi referência metodológica (CITATION.cff), não código adaptado. Dependências (pandas, openpyxl, pydantic, numpy, igraph) são usadas como bibliotecas, não modificadas.",
+    "program.intellectual_nature": "Não. O repositório não registra patente, marca ou desenho industrial associados; a única menção a patentes é a cláusula padrão da licença Apache-2.0. Se houver pedido de patente ou de marca DAMICORE, alterar para Sim.",
+    "creation.keywords": "Enter reviewed keywords individually.",
+    "creation.external_institutions": "Confirmar colaboração de instituição externa à USP e preencher participantes quando houver.",
+    "creators": "Informar somente criadores intelectuais deste módulo, seus vínculos, participações e campos adicionais do Portal.",
+    "technology_transfer.viability.availability": "Disponibilidade semanal do(s) responsável(is), informação pessoal/institucional a confirmar.",
+    "technology_transfer.interested_institutions": "Registrar somente instituições com interesse efetivamente identificado; não confundir usuários potenciais com interessados reais.",
+    "technology_transfer.market.countries": "Sugestão: Brasil, dada a aplicação potencial em instituições nacionais. É necessário confirmar as regiões para as quais exista justificativa de mercado.",
+    "technology_transfer.market.demand_justification": "Texto descreve potencial de aplicação, não demanda de mercado comprovada.",
+    "technology_transfer.similar_products": "Comparáveis funcionais identificados por documentação pública; confirmar os campos e o enquadramento no diálogo da USP.",
+    "technology_transfer.technology_readiness_level": "Não há evidência suficiente para TRL exato: confirmar validação prática e ambiente operacional, além de testes automatizados.",
+    "technology_transfer.sectors": "Setor técnico consistente com o software; conferir nome exato da opção no Portal.",
+    "funding.received": "Declarar se bolsas, auxílios ou projetos financiaram o desenvolvimento específico deste módulo.",
+    "funding.records": "Caso a resposta seja Sim, informar agência, número do projeto, destinatário e demais dados pedidos pelo portal.",
+    "attachments.additional": "Conferir eventuais documentos complementares solicitados pela AUSPIN e decisões de titularidade.",
+    "unverified_dialogs": [
+      "Incluir Criador",
+      "Incluir Instituição",
+      "Incluir Produto/Processo Similar",
+      "Incluir Anexo",
+      "Fomento quando a resposta for Sim",
+      "Seletores de tipo, campo de aplicação, derivação e natureza intelectual"
+    ],
+    "technology_transfer.viability.application": "Compare with evidence and justify in <=250 characters.",
+    "technology_transfer.viability.cost": "Compare with evidence and justify in <=250 characters.",
+    "technology_transfer.viability.quality": "Compare with evidence and justify in <=250 characters.",
+    "technology_transfer.viability.logistics": "Compare with evidence and justify in <=250 characters.",
+    "technology_transfer.viability.performance": "Compare with evidence and justify in <=250 characters.",
+    "technology_transfer.viability.production": "Compare with evidence and justify in <=250 characters.",
+    "technology_transfer.viability.sustainability": "Compare with evidence and justify in <=250 characters.",
+    "technology_transfer.viability.application_requirements": "Compare with evidence and justify in <=250 characters.",
+    "technology_transfer.commercialization.start_company": "Depende da intenção pessoal dos criadores; não preencher automaticamente.",
+    "technology_transfer.commercialization.joint_projects": "Depende do interesse efetivo em cooperação empresarial; não preencher automaticamente.",
+    "technology_transfer.commercialization.public_interest": "Pode haver interesse público em pesquisa científica, mas a classificação depende da avaliação dos criadores/USP.",
+    "technology_transfer.commercialization.replicable": "A licença Apache-2.0 permite redistribuição conforme seus termos; isso não comprova facilidade técnica ou comercial. Confirmar a interpretação da questão.",
+    "technology_transfer.commercialization.industrial_investment": "Software não requer planta industrial para uso padrão; confirmar opção disponível no Portal e custos reais da aplicação pretendida.",
+    "technology_transfer.commercialization.tests_performed": "Sim. Colar tests_description no campo \"Descreva, sucintamente, os testes realizados\". Números medidos executando os testes da tag v0.3.0 em 11/11/2026.",
+    "technology_transfer.commercialization.legal_requirements": "Texto técnico e de licenciamento; precisa de validação institucional/jurídica se for usado como declaração legal.",
+    "technology_transfer.commercialization.university_company_interaction": "Informar somente interações empresariais comprovadas; não presumir ausência.",
+    "identity.usp_case": "O ZIP original informa PC-2026-0060 para este módulo e também para os outros três; por serem comunicações individuais, confirmar e registrar o processo USP deste módulo.",
+    "technology_transfer.viability.application.choice": "Seleção técnica preliminar (Um novo produto/processo); confirmar o enquadramento junto ao responsável antes de enviar à USP.",
+    "technology_transfer.viability.production.choice": "Seleção técnica preliminar (Não altera); confirmar o enquadramento junto ao responsável antes de enviar à USP.",
+    "technology_transfer.viability.application_requirements.choice": "Seleção técnica preliminar (Utiliza máquinas, processos ou insumos disponíveis no Brasil); confirmar o enquadramento junto ao responsável antes de enviar à USP.",
+    "technology_transfer.viability.comparison_pending": "A classificação Superior/Inferior/Similar, de vantagem logística e de sustentabilidade exige base comparativa; não foi encontrada evidência técnica suficiente para essa escolha."
+  }
+}

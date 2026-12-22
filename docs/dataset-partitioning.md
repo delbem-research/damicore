@@ -537,12 +537,12 @@ A refusal at steps 1 to 5 leaves no directory behind. A failure at steps 6 to
 8 leaves a directory without `partition.json`, which is the unambiguous
 incomplete state.
 
-Passes A and B read only the target column, by column index: `usecols` with
-the column's position for pandas, whose per-chunk header check then compares
-against the selected names rather than the whole header; one cell per row for
-openpyxl. The three passes are logical, and the seam iterators validate
-nothing structural: the record-width pass runs once at step 3, and the
-spreadsheet reader bounds the used range once before its first iteration.
+Passes A and B read only the target column, by column index: the cell at the
+column's position in each record, after the header record is checked against
+the whole header; one cell per row for openpyxl. The three passes are logical,
+and the seam iterators validate nothing structural: the record-width pass runs
+once at step 3, and the spreadsheet reader bounds the used range once before
+its first iteration.
 Counting the digest, a delimited partition therefore reads the file six times
 sequentially: digest, header, widths, A, B, C. A spreadsheet opens the
 workbook five times: bounds, header, A, B, C. Every read is streaming and
@@ -675,7 +675,7 @@ non-empty output directory; a corrupted emitted file; a failed manifest write
 leaving no temporary file; a refusal before pass C leaving no directory.
 
 Tests are named `test_<behavior_under_condition>`, use minimal fixtures
-constructed in the test, and use `synthetic_data` only where a size or scale
+constructed in the test, and reach for generated fixtures only where a size or scale
 property is the claim.
 
 ## Repository consequences
@@ -717,8 +717,8 @@ property is the claim.
   and both input models are pinned by equality in the package's tests, as the
   aggregate pins its published schemas, because a field added or renamed is
   a contract change. No aggregate, CLI, or `estimate` exposure. No new
-  runtime dependency: pandas and openpyxl already read the inputs, and
-  `decimal`, `fractions`, `array`, `re`, and `csv` are standard library; the
+  runtime dependency: openpyxl already reads spreadsheets, and `csv`,
+  `decimal`, `fractions`, `array`, and `re` are standard library; the
   exact-dependency test stays green unchanged.
 - **Gates.** The package's 90 percent branch-coverage gate in
   `packages/package.mk` applies to the new modules; Ruff and Pyright strict
@@ -802,19 +802,15 @@ the ADR, and repeated here so the issue shows them at a glance.
 
 ## References
 
-- Fisher, W. D. (1958). On grouping for maximum homogeneity. *Journal of the
-  American Statistical Association*, 53(284), 789–798. The exact
-  dynamic-programming grouping that `jenks` computes.
-- Jenks, G. F. (1977). *Optimal data classification for choropleth maps*.
-  Department of Geography, University of Kansas. The natural-breaks
-  formulation of the same objective.
-- Wang, H., & Song, M. (2011). Ckmeans.1d.dp: optimal k-means clustering in
-  one dimension by dynamic programming. *The R Journal*, 3(2), 29–33.
-- Grønlund, A., Larsen, K. G., Mathiasen, A., Nielsen, J. S., Schneider, S.,
-  & Song, M. (2017). Fast exact k-means, k-medians and Bregman divergence
-  clustering in 1D. arXiv:1701.07204. Establishes the Monge property of the
-  one-dimensional sum-of-squares cost that makes the monotone-argmin
-  divide-and-conquer exact.
-- Song, M., & Zhong, H. (2020). Efficient weighted univariate clustering maps
-  outliers and other patterns. *Bioinformatics*, 36(20), 5027–5036. The
-  weighted extension used to compute over distinct values with counts.
+Cited by key; `docs/references.md` and `docs/references.bib` carry the full entry for each,
+generated from `docs/refs.json` so the metadata lives in one place. This list names the
+works; whether each has been read against the code, and what the implementation does not
+take from it, is declared on the attribution itself in the `References` section of
+`damicore_normalizer.natural_breaks`, and is not repeated here.
+
+- [fisher1958] — the exact dynamic-programming grouping that `jenks` computes.
+- [jenks1977] — the natural-breaks formulation of the same objective.
+- [wang2011] — optimal one-dimensional k-means by dynamic programming.
+- [gronlund2017] — establishes the Monge property of the one-dimensional sum-of-squares
+  cost that makes the monotone-argmin divide-and-conquer exact.
+- [song2020] — the weighted extension used to compute over distinct values with counts.

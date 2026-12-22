@@ -1,0 +1,57 @@
+schema_version = 1
+release = "v0.3.0"
+version = "0.3.0"
+commit = "4980c1737ad458347aafb2d052d25518d0690bf2"
+hash_algorithm = "SHA-512"
+
+[[software]]
+source = "packages/damicore_normalizer"
+title = "DAMICORE Normalizer"
+project = "damicore-normalizer"
+archive = "damicore-normalizer-0.3.0-inpi.zip"
+sha512 = "710d2f43af80f4ba13900963a89f07393b9cfefc1e78050a3c4c673ab03a284dcad858d8ad76de0a51f582bfd6c3e66fd896a64c4b56139be8d917a96f57337d"
+languages = ["Python"]
+application_fields = ["IF10", "MT06"]
+program_types = ["TC01", "UT01"]
+inpi_process = ""
+inpi_registration = ""
+inpi_url = ""
+
+[[software]]
+source = "packages/damicore_distance"
+title = "DAMICORE Distance"
+project = "damicore-distance"
+archive = "damicore-distance-0.3.0-inpi.zip"
+sha512 = "3213704f763a09b80f673ad4e37b6b2395e181e16a96978cfb719afaacc83892cfae3ae91c7460c204dc7b9b48c96c7a31360cfc5a818b752e648eb864d5aa6e"
+languages = ["Python"]
+application_fields = ["IF10", "MT06"]
+program_types = ["TC01", "TC03"]
+inpi_process = ""
+inpi_registration = ""
+inpi_url = ""
+
+[[software]]
+source = "packages/damicore_tree_builder"
+title = "DAMICORE Tree Builder"
+project = "damicore-tree-builder"
+archive = "damicore-tree-builder-0.3.0-inpi.zip"
+sha512 = "284776a3ad81e3d2ff8eead0cbe7c87b60ffe1b0dfa72426b97e0b60df194e5c7f42d0ff2964daa5c19f387e542b01d25ec1d9bab52a8283be28e59386be848e"
+languages = ["Python"]
+application_fields = ["IF10", "MT06"]
+program_types = ["TC01"]
+inpi_process = ""
+inpi_registration = ""
+inpi_url = ""
+
+[[software]]
+source = "packages/damicore_clusterizer"
+title = "DAMICORE Clusterizer"
+project = "damicore-clusterizer"
+archive = "damicore-clusterizer-0.3.0-inpi.zip"
+sha512 = "574e0e2f320d54e6117164040434e40cf391d2bd16840690d9af51102eab27273aca9877d556682bef283ab63aa87fb1bd97cfa842e08377cd505f72f313888f"
+languages = ["Python"]
+application_fields = ["IF10", "MT06"]
+program_types = ["TC01", "TC03"]
+inpi_process = ""
+inpi_registration = ""
+inpi_url = ""

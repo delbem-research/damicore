@@ -22,14 +22,15 @@ result = build_tree("run/distance.npy", "run/labels.json", "run")
 distribution; the call writes `tree.json` plus Newick, and `tree.json` is the
 input the sibling `damicore-clusterizer` distribution consumes. The path API
 copies into a temporary memory map, reuses slots, evaluates Q pairwise without
-materializing it, and preserves negative branches. `neighbor_joining(matrix,
-labels)` is available for small in-memory matrices.
+materializing it, and preserves negative branches; only rounding residue of a zero is
+written as `0.0` (ADR 0028).
+`neighbor_joining(matrix, labels)` is available for small in-memory matrices.
 
 ## Links
 
-- Repository: <https://github.com/Delbem-Research-and-Innovation/damicore>
-- Issues: <https://github.com/Delbem-Research-and-Innovation/damicore/issues>
+- Repository: <https://github.com/delbem-research/damicore>
+- Issues: <https://github.com/delbem-research/damicore/issues>
 - Documentation:
-  <https://github.com/Delbem-Research-and-Innovation/damicore/blob/main/docs/quickstart.md>
+  <https://github.com/delbem-research/damicore/blob/main/docs/quickstart.md>
 
 Licensed under Apache-2.0.
